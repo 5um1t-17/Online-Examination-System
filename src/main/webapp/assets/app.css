@@ -127,10 +127,13 @@ a:hover { color: var(--accent); }
 .text-body { color: var(--ink) !important; }
 .site-footer { color: var(--muted); }
 
-.btn { min-height: 42px; border-radius: 9px; font-family: var(--font-body); font-size: .84rem; font-weight: 600; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; border-radius: 9px; text-align: center; vertical-align: middle; font-family: var(--font-body); font-size: .84rem; font-weight: 600; line-height: 1.2; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
 .btn:hover { transform: translateY(-1px); }
 .btn-primary { border-color: var(--accent); color: #fff; background: var(--accent); }
 .btn-primary:hover, .btn-primary:focus { border-color: var(--accent-strong); color: #fff; background: var(--accent-strong); }
+.btn-primary:focus-visible, .btn-primary:active, .btn-primary.active, .show > .btn-primary.dropdown-toggle { border-color: var(--accent-strong) !important; color: #fff !important; background: var(--accent-strong) !important; box-shadow: 0 0 0 .2rem var(--accent-wash) !important; }
+.btn-outline-primary:focus, .btn-outline-primary:active, .btn-outline-primary.active { border-color: var(--accent) !important; color: #fff !important; background: var(--accent) !important; box-shadow: 0 0 0 .2rem var(--accent-wash) !important; }
+.btn-outline-light:focus, .btn-outline-light:active, .btn-outline-danger:focus, .btn-outline-danger:active { box-shadow: 0 0 0 .2rem var(--accent-wash) !important; }
 .btn-outline-primary { border-color: var(--line-strong); color: var(--accent-strong); }
 .btn-outline-primary:hover { border-color: var(--accent); color: #fff; background: var(--accent); }
 .btn-outline-light { border-color: var(--line-strong); color: var(--ink); }
