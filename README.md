@@ -20,6 +20,14 @@ A Java 17, Jakarta Servlet/JSP, JDBC, and MySQL mini project. It includes separa
 4. Build the WAR from this folder with `mvn clean package` and deploy `target/online-exam-system.war` to Tomcat 10.1.
 5. Open `http://localhost:8080/online-exam-system/`. Students can register from the sign-in screen. Use the Admin sign in link for the administrator console.
 
+### Run locally with `.env` on Windows
+
+1. Copy `.env.example` to `.env` and set `TOMCAT_HOME`, `MAVEN_HOME`, the local MySQL password, and a strong `EXAM_ADMIN_PASSWORD`.
+2. From PowerShell in the project folder, run `.\run-local.ps1`. It loads `.env`, builds the WAR, copies it into Tomcat, and starts Tomcat in the current window.
+3. Open `http://localhost:8080/online-exam-system/`. Leave the PowerShell window open while using the app; press `Ctrl+C` there to stop Tomcat.
+
+The real `.env` is ignored by Git. Only `.env.example` is committed; never put real credentials in that example file.
+
 ## How it works
 
 - Students register with a unique email and a password of at least eight characters. Passwords use PBKDF2 with a random salt.
