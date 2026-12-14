@@ -15,6 +15,8 @@
   </div>
 </div>
 
+<c:if test="${not empty adminMessage}"><div class="alert alert-info"><c:out value="${adminMessage}"/></div></c:if>
+
 <div class="row g-3 mb-4">
   <div class="col-md-4"><div class="stat-card"><span>Question bank</span><strong>${questionCount}</strong><small>questions available</small></div></div>
   <div class="col-md-4"><div class="stat-card"><span>Exams</span><strong>${examCount}</strong><small>managed exams</small></div></div>
@@ -29,15 +31,15 @@
       <c:otherwise>
         <div class="table-responsive">
           <table class="table align-middle mb-0">
-            <thead><tr><th>Student</th><th>Exam</th><th>Submitted</th><th>Score</th><th></th></tr></thead>
+            <thead><tr><th>Student</th><th>Exam</th><th>Submitted</th><th>Score</th><th>Actions</th></tr></thead>
             <tbody>
               <c:forEach var="r" items="${results}" begin="0" end="9">
                 <tr>
                   <td><c:out value="${r.studentName}"/></td>
-                  <td><c:out value="${r.examTitle}"/></td>
+                  <td><c:choose><c:when test="${r.deletedByAdmin}"><em>Deleted by admin</em></c:when><c:otherwise><c:out value="${r.examTitle}"/></c:otherwise></c:choose></td>
                   <td><c:out value="${r.submittedAt}"/></td>
                   <td>${r.score} / ${r.total}</td>
-                  <td class="text-end"><a href="${pageContext.request.contextPath}/admin/result?id=${r.id}">Review</a></td>
+                  <td class="text-end text-nowrap"><c:if test="${not r.deletedByAdmin}"><a class="me-2" href="${pageContext.request.contextPath}/admin/result?id=${r.id}">Review</a><form class="d-inline" method="post" action="${pageContext.request.contextPath}/admin/result/delete" data-site-confirm="Delete this attempt? The student will see Deleted by admin in its place." data-confirm-title="Delete attempt" data-confirm-yes="Delete attempt"><input type="hidden" name="csrfToken" value="${csrfToken}"><input type="hidden" name="id" value="${r.id}"><input type="hidden" name="returnTo" value="dashboard"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></c:if><c:if test="${r.deletedByAdmin}"><em>Deleted by admin</em></c:if></td>
                 </tr>
               </c:forEach>
             </tbody>

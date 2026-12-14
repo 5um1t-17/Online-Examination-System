@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS exam_results (
   student_id INT NOT NULL,
   exam_id INT NULL,
   exam_title VARCHAR(160) NULL,
+  admin_deleted BOOLEAN NOT NULL DEFAULT FALSE,
   score INT NOT NULL,
   total_marks INT NOT NULL,
   submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-@WebFilter(urlPatterns={"/admin/questions","/admin/question/*","/admin/exams","/admin/exam/*","/student/exam"})
+@WebFilter(urlPatterns={"/admin/dashboard","/admin/questions","/admin/question/*","/admin/exams","/admin/exam/*","/admin/results","/admin/result/delete","/student/exam"})
 public class CsrfFilter implements Filter {
     private final SecureRandom random=new SecureRandom();
     public void doFilter(ServletRequest request,ServletResponse response,FilterChain chain)throws IOException,ServletException{

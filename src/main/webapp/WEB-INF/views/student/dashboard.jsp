@@ -50,12 +50,12 @@
             <thead><tr><th>Exam</th><th>Submitted</th><th>Score</th><th></th></tr></thead>
             <tbody>
               <c:forEach var="r" items="${results}" begin="0" end="4">
-                <tr>
+                <c:choose><c:when test="${r.deletedByAdmin}"><tr><td colspan="4"><em>Deleted by admin</em></td></tr></c:when><c:otherwise><tr>
                   <td><c:choose><c:when test="${empty r.examId}"><em>Deleted by admin</em></c:when><c:otherwise><c:out value="${r.examTitle}"/></c:otherwise></c:choose></td>
                   <td><c:out value="${r.submittedAt}"/></td>
                   <td><strong>${r.score} / ${r.total}</strong></td>
                   <td class="text-end"><a href="${pageContext.request.contextPath}/student/result?id=${r.id}">Review answers</a></td>
-                </tr>
+                </tr></c:otherwise></c:choose>
               </c:forEach>
             </tbody>
           </table>

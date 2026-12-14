@@ -20,7 +20,7 @@ import java.util.Set;
 
 @WebServlet(urlPatterns = {
         "/admin/dashboard", "/admin/questions", "/admin/question/save", "/admin/question/delete",
-        "/admin/exams", "/admin/exam/save", "/admin/exam/delete", "/admin/results", "/admin/result"
+        "/admin/exams", "/admin/exam/save", "/admin/exam/delete", "/admin/results", "/admin/result", "/admin/result/delete"
 })
 public class AdminServlet extends HttpServlet {
     private final QuestionDao questions = new QuestionDao();
@@ -32,6 +32,7 @@ public class AdminServlet extends HttpServlet {
         try {
             switch (req.getServletPath()) {
                 case "/admin/dashboard" -> {
+                    consumeAdminMessage(req);
                     req.setAttribute("questionCount", questions.all().size());
                     req.setAttribute("examCount", exams.all().size());
                     req.setAttribute("results", results.all());
@@ -45,6 +46,7 @@ public class AdminServlet extends HttpServlet {
                 }
                 case "/admin/exams" -> showExams(req, res);
                 case "/admin/results" -> {
+                    consumeAdminMessage(req);
                     req.setAttribute("results", results.all());
                     view(req, res, "admin/results.jsp");
                 }
@@ -72,12 +74,16 @@ public class AdminServlet extends HttpServlet {
         } else {
             req.setAttribute("selectedQuestionIds", List.of());
         }
+        consumeAdminMessage(req);
+        view(req, res, "admin/exams.jsp");
+    }
+
+    private void consumeAdminMessage(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
         if (session != null) {
             req.setAttribute("adminMessage", session.getAttribute("adminMessage"));
             session.removeAttribute("adminMessage");
         }
-        view(req, res, "admin/exams.jsp");
     }
 
     @Override
@@ -97,6 +103,17 @@ public class AdminServlet extends HttpServlet {
                         req.getSession().setAttribute("adminMessage", e.getMessage());
                     }
                     res.sendRedirect(req.getContextPath() + "/admin/exams");
+                    return;
+                }
+                case "/admin/result/delete" -> {
+                    try {
+                        results.deleteByAdmin(Integer.parseInt(req.getParameter("id")));
+                        req.getSession().setAttribute("adminMessage", "Attempt deleted. The student will see Deleted by admin in its place.");
+                    } catch (SQLException e) {
+                        req.getSession().setAttribute("adminMessage", e.getMessage());
+                    }
+                    String returnTo = "dashboard".equals(req.getParameter("returnTo")) ? "/admin/dashboard" : "/admin/results";
+                    res.sendRedirect(req.getContextPath() + returnTo);
                     return;
                 }
                 default -> {

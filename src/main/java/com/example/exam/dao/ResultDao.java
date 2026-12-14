@@ -76,7 +76,7 @@ public class ResultDao {
     }
 
     public List<Result> forStudent(int studentId) throws SQLException {
-        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at,r.admin_deleted "
                 + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id "
                 + "WHERE r.student_id=? ORDER BY r.submitted_at DESC,r.id DESC";
         List<Result> rows = new ArrayList<>();
@@ -91,7 +91,7 @@ public class ResultDao {
     }
 
     public List<Result> all() throws SQLException {
-        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at,r.admin_deleted "
                 + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id "
                 + "ORDER BY r.submitted_at DESC,r.id DESC";
         List<Result> rows = new ArrayList<>();
@@ -104,7 +104,7 @@ public class ResultDao {
     }
 
     public Result find(int resultId) throws SQLException {
-        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at,r.admin_deleted "
                 + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id WHERE r.id=?";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -115,11 +115,20 @@ public class ResultDao {
         }
     }
 
+    public void deleteByAdmin(int resultId) throws SQLException {
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE exam_results SET admin_deleted=TRUE WHERE id=? AND admin_deleted=FALSE")) {
+            statement.setInt(1, resultId);
+            if (statement.executeUpdate() != 1) throw new SQLException("That attempt was already deleted or no longer exists.");
+        }
+    }
+
     private Result readResult(ResultSet result) throws SQLException {
         int examId = result.getInt(2);
         Integer savedExamId = result.wasNull() ? null : examId;
         return new Result(result.getInt(1), savedExamId, result.getString(3), result.getString(4),
-                result.getInt(5), result.getInt(6), result.getTimestamp(7));
+                result.getInt(5), result.getInt(6), result.getTimestamp(7), result.getBoolean(8));
     }
 
     public List<Map<String, Object>> answers(int resultId) throws SQLException {

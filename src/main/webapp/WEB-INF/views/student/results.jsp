@@ -15,13 +15,13 @@
           <thead><tr><th>Exam</th><th>Submitted</th><th>Score</th><th>Percentage</th><th></th></tr></thead>
           <tbody>
             <c:forEach var="r" items="${results}">
-              <tr>
+              <c:choose><c:when test="${r.deletedByAdmin}"><tr><td colspan="5"><em>Deleted by admin</em></td></tr></c:when><c:otherwise><tr>
                 <td><c:choose><c:when test="${empty r.examId}"><em>Deleted by admin</em></c:when><c:otherwise><strong><c:out value="${r.examTitle}"/></strong></c:otherwise></c:choose></td>
                 <td><c:out value="${r.submittedAt}"/></td>
                 <td>${r.score} / ${r.total}</td>
                 <td><c:choose><c:when test="${r.total gt 0}"><fmt:formatNumber value="${r.score * 100.0 / r.total}" maxFractionDigits="1"/>%</c:when><c:otherwise>—</c:otherwise></c:choose></td>
                 <td><a href="${pageContext.request.contextPath}/student/result?id=${r.id}">Review answers</a></td>
-              </tr>
+              </tr></c:otherwise></c:choose>
             </c:forEach>
           </tbody>
         </table>

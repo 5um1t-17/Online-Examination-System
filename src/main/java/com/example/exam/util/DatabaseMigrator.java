@@ -53,6 +53,11 @@ public class DatabaseMigrator implements ServletContextListener {
                 statement.executeUpdate("ALTER TABLE exam_results ADD COLUMN exam_title VARCHAR(160) NULL AFTER exam_id");
             }
         }
+        if (!columnExists(connection, "exam_results", "admin_deleted")) {
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate("ALTER TABLE exam_results ADD COLUMN admin_deleted BOOLEAN NOT NULL DEFAULT FALSE");
+            }
+        }
 
         int questionCount = count(connection, "SELECT COUNT(*) FROM questions");
         int unassignedResults = count(connection, "SELECT COUNT(*) FROM exam_results "

@@ -48,7 +48,7 @@ public class StudentServlet extends HttpServlet {
                         res.sendError(HttpServletResponse.SC_NOT_FOUND);
                         return;
                     }
-                    req.setAttribute("answers", results.answers(resultId));
+                    req.setAttribute("answers", result.get().isDeletedByAdmin() ? List.of() : results.answers(resultId));
                     req.setAttribute("result", result.get());
                     view(req, res, "student/result.jsp");
                 }

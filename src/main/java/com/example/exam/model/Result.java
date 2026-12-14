@@ -10,8 +10,10 @@ public class Result {
     private final String examTitle;
     private final String studentName;
     private final Timestamp submittedAt;
+    private final boolean deletedByAdmin;
 
-    public Result(int id, Integer examId, String examTitle, String studentName, int score, int total, Timestamp submittedAt) {
+    public Result(int id, Integer examId, String examTitle, String studentName, int score, int total,
+                  Timestamp submittedAt, boolean deletedByAdmin) {
         this.id = id;
         this.examId = examId;
         this.examTitle = examTitle;
@@ -19,6 +21,7 @@ public class Result {
         this.score = score;
         this.total = total;
         this.submittedAt = submittedAt;
+        this.deletedByAdmin = deletedByAdmin;
     }
 
     public int getId() { return id; }
@@ -28,4 +31,5 @@ public class Result {
     public int getScore() { return score; }
     public int getTotal() { return total; }
     public Timestamp getSubmittedAt() { return submittedAt; }
+    public boolean isDeletedByAdmin() { return deletedByAdmin; }
 }
