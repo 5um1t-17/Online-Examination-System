@@ -8,6 +8,16 @@
 </c:if>
 
 <c:choose>
+  <c:when test="${alreadyAttempted}">
+    <section class="exam-empty card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <p class="eyebrow">ATTEMPT COMPLETED</p>
+        <h1 class="h2">You have already submitted this exam</h1>
+        <p class="text-secondary">This exam allows one attempt per student. Your score is <strong>${latestResult.score} / ${latestResult.total}</strong>.</p>
+        <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/result?id=${latestResult.id}">Review your answers</a>
+      </div>
+    </section>
+  </c:when>
   <c:when test="${empty sessionScope.activeExam}">
     <div class="exam-empty card border-0 shadow-sm">
       <div class="card-body p-4">

@@ -92,7 +92,7 @@ a:hover { color: var(--accent); }
 .site-nav .nav-link:hover, .site-nav .nav-link:focus { color: var(--ink); }
 .site-nav .user-greeting { margin-right: .55rem; color: var(--muted-strong); }
 .signout-link { margin-left: .45rem; }
-.signout-link.icon-only-signout { display: inline-grid; width: 38px; min-width: 38px; min-height: 38px; place-items: center; padding: 0; }
+.signout-link.icon-only-signout { display: inline-grid; flex: 0 0 38px; width: 38px; min-width: 38px; min-height: 38px; place-items: center; padding: 0; }
 .signout-link.icon-only-signout svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 
 .theme-toggle {
@@ -202,7 +202,7 @@ html[data-theme="dark"] .modal .btn-close { filter: invert(1) grayscale(1) brigh
 
 @media (max-width: 991.98px) {
   .site-nav .container { flex-wrap: wrap; padding-top: .55rem; padding-bottom: .55rem; }
-  .nav-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+  .nav-actions { min-width: 0; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
   .site-nav .user-greeting { display: none; }
   .site-nav .nav-link { padding: .5rem; }
   .exam-layout { grid-template-columns: 1fr; }
@@ -211,13 +211,13 @@ html[data-theme="dark"] .modal .btn-close { filter: invert(1) grayscale(1) brigh
 
 @media (max-width: 575.98px) {
   main.container { padding-top: 2rem !important; padding-bottom: 2rem !important; }
-  .site-nav .container { align-items: flex-start; }
-  .brand-lockup { margin-top: .2rem; }
-  .nav-actions { max-width: 72%; gap: .05rem; }
+  .site-nav .container { align-items: center; }
+  .brand-lockup { margin-top: .1rem; }
+  .nav-actions { width: 100%; max-width: 100%; flex: 1 0 100%; justify-content: flex-start; gap: .15rem; margin-left: 0 !important; }
   .site-nav .nav-link { font-size: .73rem; }
   .theme-toggle { min-height: 34px; margin-left: .35rem; padding: .38rem .6rem; font-size: .7rem; }
   .signout-link { min-height: 34px; margin-left: .25rem; padding: .35rem .55rem; }
-  .signout-link.icon-only-signout { width: 34px; min-width: 34px; min-height: 34px; padding: 0; }
+  .signout-link.icon-only-signout { flex-basis: 34px; width: 34px; min-width: 34px; min-height: 34px; padding: 0; }
   .exam-heading { align-items: flex-start; flex-direction: column; }
   .exam-clock { grid-template-columns: auto auto; min-width: 0; width: 100%; align-items: center; justify-content: space-between; text-align: left; }
   .exam-clock strong { font-size: 1.05rem; }

@@ -3,6 +3,7 @@ package com.example.exam.servlet;
 import com.example.exam.dao.QuestionDao;
 import com.example.exam.dao.ResultDao;
 import com.example.exam.model.Question;
+import com.example.exam.model.Result;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -26,7 +27,10 @@ public class StudentServlet extends HttpServlet {
             int userId = (int) req.getSession().getAttribute("userId");
             switch (req.getServletPath()) {
                 case "/student/dashboard" -> {
-                    req.setAttribute("results", results.forStudent(userId));
+                    List<Result> studentResults = results.forStudent(userId);
+                    req.setAttribute("results", studentResults);
+                    req.setAttribute("hasAttempted", !studentResults.isEmpty());
+                    if (!studentResults.isEmpty()) req.setAttribute("latestResult", studentResults.get(0));
                     view(req, res, "student/dashboard.jsp");
                 }
                 case "/student/exam" -> showExam(req, res);
@@ -56,6 +60,17 @@ public class StudentServlet extends HttpServlet {
     @SuppressWarnings("unchecked")
     private void showExam(HttpServletRequest req, HttpServletResponse res) throws Exception {
         HttpSession session = req.getSession();
+        int userId = (int) session.getAttribute("userId");
+        List<Result> previousResults = results.forStudent(userId);
+        if (!previousResults.isEmpty()) {
+            session.removeAttribute("activeExam");
+            session.removeAttribute("activeExamStartedAt");
+            req.setAttribute("alreadyAttempted", true);
+            req.setAttribute("latestResult", previousResults.get(0));
+            view(req, res, "student/exam.jsp");
+            return;
+        }
+
         List<Question> exam = (List<Question>) session.getAttribute("activeExam");
         if (exam == null || exam.isEmpty()) {
             exam = questions.forExam();
@@ -83,6 +98,13 @@ public class StudentServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         try {
             HttpSession session = req.getSession();
+            int userId = (int) session.getAttribute("userId");
+            if (results.hasAttempt(userId)) {
+                session.removeAttribute("activeExam");
+                session.removeAttribute("activeExamStartedAt");
+                res.sendRedirect(req.getContextPath() + "/student/exam");
+                return;
+            }
             @SuppressWarnings("unchecked")
             List<Question> exam = (List<Question>) session.getAttribute("activeExam");
             if (exam == null || exam.isEmpty()) {
@@ -101,7 +123,18 @@ public class StudentServlet extends HttpServlet {
                 if (question.getCorrectOption().equals(selected)) score += question.getMarks();
             }
 
-            int resultId = results.save((int) session.getAttribute("userId"), score, total, answers, exam);
+            int resultId;
+            try {
+                resultId = results.save(userId, score, total, answers, exam);
+            } catch (java.sql.SQLException saveError) {
+                if (results.hasAttempt(userId)) {
+                    session.removeAttribute("activeExam");
+                    session.removeAttribute("activeExamStartedAt");
+                    res.sendRedirect(req.getContextPath() + "/student/exam");
+                    return;
+                }
+                throw saveError;
+            }
             session.removeAttribute("activeExam");
             session.removeAttribute("activeExamStartedAt");
             res.sendRedirect(req.getContextPath() + "/student/result?id=" + resultId);
