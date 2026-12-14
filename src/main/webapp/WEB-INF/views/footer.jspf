@@ -21,6 +21,17 @@
 <script>
   (function () {
     var root = document.documentElement;
+    document.querySelectorAll('[data-back-link]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        var referrerIsLocal = false;
+        try { referrerIsLocal = document.referrer && new URL(document.referrer).origin === window.location.origin; } catch (e) { }
+        if (referrerIsLocal && window.history.length > 1) {
+          event.preventDefault();
+          window.history.back();
+        }
+      });
+    });
+
     var toggle = document.getElementById('themeToggle');
     if (toggle) {
       var icon = document.getElementById('themeIcon');
