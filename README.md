@@ -16,7 +16,7 @@ A Java 17, Jakarta Servlet/JSP, JDBC, and MySQL mini project. It includes separa
    - `EXAM_DB_URL` (defaults to `jdbc:mysql://localhost:3306/online_exam?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
    - `EXAM_DB_USER` (defaults to `root`)
    - `EXAM_DB_PASSWORD` (defaults to an empty password)
-3. Set `EXAM_ADMIN_PASSWORD` to the password you want for the initial admin account. Optionally set `EXAM_ADMIN_USERNAME` (defaults to `admin`). On startup, the app creates this account if the username does not exist. It stores a PBKDF2 password hash; changing the environment password later does not overwrite an existing admin password.
+3. Set `EXAM_ADMIN_PASSWORD` to the password you want for the admin account. Optionally set `EXAM_ADMIN_USERNAME` (defaults to `admin`). On every startup, the app creates or updates this account from those environment values. It stores a PBKDF2 password hash, so the configured password is usable after a database reset or password change.
 4. Build the WAR from this folder with `mvn clean package` and deploy `target/online-exam-system.war` to Tomcat 10.1.
 5. Open `http://localhost:8080/online-exam-system/`. Students can register from the sign-in screen. Use the Admin sign in link for the administrator console.
 
