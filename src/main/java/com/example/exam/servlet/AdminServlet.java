@@ -39,6 +39,7 @@ public class AdminServlet extends HttpServlet {
                     view(req, res, "admin/dashboard.jsp");
                 }
                 case "/admin/questions" -> {
+                    consumeAdminMessage(req);
                     req.setAttribute("questions", questions.all());
                     String id = req.getParameter("edit");
                     if (id != null) req.setAttribute("question", questions.find(Integer.parseInt(id)));
@@ -93,8 +94,32 @@ public class AdminServlet extends HttpServlet {
         try {
             switch (path) {
                 case "/admin/question/delete" -> questions.delete(Integer.parseInt(req.getParameter("id")));
-                case "/admin/question/save" -> saveQuestion(req);
-                case "/admin/exam/save" -> saveExam(req);
+                case "/admin/question/save" -> {
+                    try {
+                        saveQuestion(req);
+                        req.getSession().setAttribute("adminMessage", "Question saved.");
+                    } catch (IllegalArgumentException e) {
+                        req.getSession().setAttribute("adminMessage", e.getMessage());
+                    } catch (SQLException e) {
+                        req.getSession().setAttribute("adminMessage", "The question could not be saved. Check the database and try again.");
+                    }
+                    res.sendRedirect(req.getContextPath() + "/admin/questions");
+                    return;
+                }
+                case "/admin/exam/save" -> {
+                    try {
+                        boolean savedAsDraft = saveExam(req);
+                        req.getSession().setAttribute("adminMessage", savedAsDraft
+                                ? "Draft created. Add questions and edit this exam before making it visible to students."
+                                : "Exam saved.");
+                    } catch (IllegalArgumentException e) {
+                        req.getSession().setAttribute("adminMessage", e.getMessage());
+                    } catch (SQLException e) {
+                        req.getSession().setAttribute("adminMessage", "The exam could not be saved. Check the database and try again.");
+                    }
+                    res.sendRedirect(req.getContextPath() + "/admin/exams");
+                    return;
+                }
                 case "/admin/exam/delete" -> {
                     try {
                         exams.delete(Integer.parseInt(req.getParameter("id")));
@@ -128,7 +153,7 @@ public class AdminServlet extends HttpServlet {
         }
     }
 
-    private void saveQuestion(HttpServletRequest req) throws Exception {
+    private void saveQuestion(HttpServletRequest req) throws SQLException {
         Question question = new Question();
         String id = req.getParameter("id");
         if (id != null && !id.isBlank()) question.setId(Integer.parseInt(id));
@@ -147,7 +172,7 @@ public class AdminServlet extends HttpServlet {
         questions.save(question);
     }
 
-    private void saveExam(HttpServletRequest req) throws Exception {
+    private boolean saveExam(HttpServletRequest req) throws SQLException {
         String title = value(req, "title");
         String description = value(req, "description");
         int duration = Integer.parseInt(req.getParameter("durationMinutes"));
@@ -157,12 +182,16 @@ public class AdminServlet extends HttpServlet {
         Set<Integer> questionIds = new LinkedHashSet<>();
         String[] values = req.getParameterValues("questionIds");
         if (values != null) for (String value : values) questionIds.add(Integer.parseInt(value));
-        if (questionIds.isEmpty()) throw new IllegalArgumentException("Select at least one question for this exam.");
+        boolean active = req.getParameter("active") != null;
+        if (active && questionIds.isEmpty()) {
+            throw new IllegalArgumentException("Select at least one question before making the exam visible to students.");
+        }
 
         String idValue = req.getParameter("id");
         int id = idValue == null || idValue.isBlank() ? 0 : Integer.parseInt(idValue);
-        Exam exam = new Exam(id, title, description, duration, req.getParameter("active") != null, 0, 0);
+        Exam exam = new Exam(id, title, description, duration, active, 0, 0);
         exams.save(exam, new ArrayList<>(questionIds));
+        return questionIds.isEmpty();
     }
 
     private String value(HttpServletRequest req, String name) {

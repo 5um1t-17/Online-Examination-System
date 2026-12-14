@@ -23,15 +23,16 @@
           <input class="form-control mb-3" id="durationMinutes" name="durationMinutes" type="number" min="1" max="240" value="${empty exam ? 30 : exam.durationMinutes}" required>
 
           <div class="form-check mb-3">
-            <input class="form-check-input" id="examActive" name="active" type="checkbox" value="true" <c:if test="${empty exam or exam.active}">checked</c:if>>
+            <input class="form-check-input" id="examActive" name="active" type="checkbox" value="true" <c:if test="${empty questions}">disabled</c:if> <c:if test="${not empty questions and (empty exam or exam.active)}">checked</c:if>>
             <label class="form-check-label" for="examActive">Visible to students</label>
+            <c:if test="${empty questions}"><div class="form-text">Add at least one question before opening this exam.</div></c:if>
           </div>
 
           <fieldset class="mb-4">
             <legend class="form-label">Questions in this exam</legend>
             <c:choose>
               <c:when test="${empty questions}">
-                <p class="text-secondary small">Add questions to the question bank first.</p>
+                <div class="alert alert-info mb-0">The question bank is empty. You can create this as a closed draft, then add questions and edit the exam to open it.<div class="mt-2"><a class="btn btn-sm btn-outline-primary" href="${pageContext.request.contextPath}/admin/questions">Add questions</a></div></div>
               </c:when>
               <c:otherwise>
                 <div class="exam-question-picker">
@@ -46,8 +47,8 @@
             </c:choose>
           </fieldset>
 
-          <button class="btn btn-primary" type="submit" <c:if test="${empty questions}">disabled</c:if>>
-            <c:choose><c:when test="${not empty exam}">Save exam changes</c:when><c:otherwise>Create exam</c:otherwise></c:choose>
+          <button class="btn btn-primary" type="submit">
+            <c:choose><c:when test="${not empty exam}">Save exam changes</c:when><c:when test="${empty questions}">Create draft</c:when><c:otherwise>Create exam</c:otherwise></c:choose>
           </button>
           <c:if test="${not empty exam}"><a class="btn btn-link" href="${pageContext.request.contextPath}/admin/exams">Cancel</a></c:if>
         </form>
