@@ -8,13 +8,13 @@
 </c:if>
 
 <c:choose>
-  <c:when test="${alreadyAttempted}">
+  <c:when test="${not empty examError}">
     <section class="exam-empty card border-0 shadow-sm">
       <div class="card-body p-4 p-md-5">
-        <p class="eyebrow">ATTEMPT COMPLETED</p>
-        <h1 class="h2">You have already submitted this exam</h1>
-        <p class="text-secondary">This exam allows one attempt per student. Your score is <strong>${latestResult.score} / ${latestResult.total}</strong>.</p>
-        <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/result?id=${latestResult.id}">Review your answers</a>
+        <p class="eyebrow">EXAM UNAVAILABLE</p>
+        <h1 class="h2">This exam cannot be opened</h1>
+        <p class="text-secondary"><c:out value="${examError}"/></p>
+        <a class="btn btn-outline-primary" href="${pageContext.request.contextPath}/student/dashboard">Back to dashboard</a>
       </div>
     </section>
   </c:when>
@@ -31,8 +31,8 @@
     <div class="exam-heading mb-4">
       <div>
         <p class="eyebrow">ONLINE EXAM</p>
-        <h1 class="h2 mb-2">Multiple choice examination</h1>
-        <p class="text-secondary mb-0">Answer each question, review your progress, then submit when you are ready.</p>
+        <h1 class="h2 mb-2"><c:out value="${exam.title}"/></h1>
+        <p class="text-secondary mb-0"><c:out value="${exam.description}"/> Answer each question and review your progress before submitting.</p>
       </div>
       <div class="exam-clock" id="examClock" data-deadline="${examDeadline}" role="timer" aria-live="off">
         <span>TIME REMAINING</span>
@@ -48,6 +48,7 @@
     <div class="exam-layout">
       <form id="examForm" class="exam-paper" method="post" action="${pageContext.request.contextPath}/student/exam">
         <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="attemptToken" value="${attemptToken}">
         <c:forEach var="q" items="${sessionScope.activeExam}" varStatus="i">
           <section class="exam-question card border-0 shadow-sm mb-3" id="question-${i.count}" data-question="${i.count}">
             <div class="card-body p-4">
@@ -101,7 +102,7 @@
           </div>
           <div class="modal-body" id="submitExamDescription">
             <p class="mb-2">You have answered <strong id="modalAnsweredCount">0</strong> of <strong>${sessionScope.activeExam.size()}</strong> questions.</p>
-            <p class="text-secondary mb-0">After submission, your score will be calculated and your answers will be saved.</p>
+            <p class="text-secondary mb-0">Submitting will save this attempt and calculate your score. You can retake the exam later; previous results remain in your history.</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Continue exam</button>

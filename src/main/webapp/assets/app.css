@@ -199,6 +199,18 @@ a:hover { color: var(--accent); }
 .modal-title { color: var(--ink); }
 .modal-backdrop.show { opacity: .72; }
 html[data-theme="dark"] .modal .btn-close { filter: invert(1) grayscale(1) brightness(1.8); }
+.btn-danger { border-color: var(--danger); color: #fff; background: var(--danger); }
+.btn-danger:hover, .btn-danger:focus-visible, .btn-danger:active { border-color: color-mix(in srgb, var(--danger) 82%, #000); color: #fff; background: color-mix(in srgb, var(--danger) 82%, #000); box-shadow: 0 0 0 .2rem var(--accent-wash); }
+.exam-question-picker { max-height: 300px; overflow-y: auto; padding: .25rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+.exam-question-choice { display: flex; align-items: flex-start; gap: .65rem; padding: .7rem; border-bottom: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+.exam-question-choice:last-child { border-bottom: 0; }
+.exam-question-choice > span { min-width: 0; overflow-wrap: anywhere; }
+.exam-question-choice small { display: block; color: var(--muted); }
+.exam-question-choice .form-check-input { flex: 0 0 auto; margin-top: .22rem; }
+.exam-catalog-card { border: 1px solid var(--line) !important; background: var(--surface); transition: border-color .18s ease, transform .18s ease; }
+.exam-catalog-card:hover { transform: translateY(-2px); border-color: var(--line-strong) !important; }
+.exam-catalog-meta { display: flex; flex-wrap: wrap; gap: .35rem .8rem; color: var(--muted); }
+.exam-catalog-meta span::before { content: "·"; margin-right: .4rem; color: var(--accent-strong); }
 
 @media (max-width: 991.98px) {
   .site-nav .container { flex-wrap: wrap; padding-top: .55rem; padding-bottom: .55rem; }

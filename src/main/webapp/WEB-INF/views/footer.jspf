@@ -1,1 +1,78 @@
-</main><footer class="site-footer text-center py-4 small">ExamDesk <span aria-hidden="true">&middot;</span> Online Examination System</footer><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script>(function(){var root=document.documentElement;var toggle=document.getElementById('themeToggle');var icon=document.getElementById('themeIcon');var label=document.getElementById('themeLabel');function apply(theme,save){theme=theme==='light'?'light':'dark';root.dataset.theme=theme;root.style.colorScheme=theme;var dark=theme==='dark';toggle.setAttribute('aria-pressed',String(dark));toggle.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');icon.textContent=dark?'\u263c':'\u263e';label.textContent=dark?'Light':'Dark';if(save){try{localStorage.setItem('examdesk-theme',theme);}catch(e){}}}apply(root.dataset.theme,false);toggle.addEventListener('click',function(){apply(root.dataset.theme==='dark'?'light':'dark',true);});})();</script></body></html>
+</main>
+<footer class="site-footer text-center py-4 small">ExamDesk <span aria-hidden="true">&middot;</span> Online Examination System</footer>
+
+<div class="modal fade" id="siteConfirmModal" tabindex="-1" aria-labelledby="siteConfirmTitle" aria-describedby="siteConfirmMessage" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 mb-0" id="siteConfirmTitle">Please confirm</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="siteConfirmMessage">Are you sure you want to continue?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">No, cancel</button>
+        <button type="button" class="btn btn-danger" id="siteConfirmYes">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('themeToggle');
+    if (toggle) {
+      var icon = document.getElementById('themeIcon');
+      var label = document.getElementById('themeLabel');
+      function applyTheme(theme, save) {
+        theme = theme === 'light' ? 'light' : 'dark';
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        var dark = theme === 'dark';
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        icon.textContent = dark ? '\u263c' : '\u263e';
+        label.textContent = dark ? 'Light' : 'Dark';
+        if (save) {
+          try { localStorage.setItem('examdesk-theme', theme); } catch (e) { }
+        }
+      }
+      applyTheme(root.dataset.theme, false);
+      toggle.addEventListener('click', function () {
+        applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+      });
+    }
+
+    var confirmModalElement = document.getElementById('siteConfirmModal');
+    var pendingForm = null;
+    if (confirmModalElement && window.bootstrap) {
+      var confirmModal = bootstrap.Modal.getOrCreateInstance(confirmModalElement);
+      var title = document.getElementById('siteConfirmTitle');
+      var message = document.getElementById('siteConfirmMessage');
+      var yesButton = document.getElementById('siteConfirmYes');
+      document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.dataset.siteConfirm || form.dataset.confirmed === 'true') return;
+        event.preventDefault();
+        pendingForm = form;
+        title.textContent = form.dataset.confirmTitle || 'Please confirm';
+        message.textContent = form.dataset.siteConfirm;
+        yesButton.textContent = form.dataset.confirmYes || 'Yes, continue';
+        confirmModal.show();
+      });
+      yesButton.addEventListener('click', function () {
+        if (!pendingForm) return;
+        var form = pendingForm;
+        pendingForm = null;
+        form.dataset.confirmed = 'true';
+        confirmModal.hide();
+        form.requestSubmit();
+      });
+      confirmModalElement.addEventListener('hidden.bs.modal', function () {
+        pendingForm = null;
+      });
+    }
+  })();
+</script>
+</body></html>

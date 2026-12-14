@@ -14,39 +14,33 @@ import java.util.List;
 import java.util.Map;
 
 public class ResultDao {
-    public boolean hasAttempt(int studentId) throws SQLException {
-        try (Connection connection = Database.getConnection()) {
-            return hasAttempt(connection, studentId);
-        }
-    }
-
-    private boolean hasAttempt(Connection connection, int studentId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT 1 FROM exam_results WHERE student_id=? LIMIT 1")) {
-            statement.setInt(1, studentId);
-            try (ResultSet result = statement.executeQuery()) {
-                return result.next();
-            }
-        }
-    }
-
-    public int save(int studentId, int score, int total, Map<Integer, String> answers,
+    public int save(int examId, String fallbackExamTitle, int studentId, int score, int total, Map<Integer, String> answers,
                     List<Question> questions) throws SQLException {
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                lockStudent(connection, studentId);
-                if (hasAttempt(connection, studentId)) {
-                    throw new SQLException("This student has already submitted an exam.", "23000");
+                Integer savedExamId = null;
+                String savedExamTitle = fallbackExamTitle;
+                try (PreparedStatement examStatement = connection.prepareStatement(
+                        "SELECT id,title FROM exams WHERE id=? FOR UPDATE")) {
+                    examStatement.setInt(1, examId);
+                    try (ResultSet examRow = examStatement.executeQuery()) {
+                        if (examRow.next()) {
+                            savedExamId = examRow.getInt("id");
+                            savedExamTitle = examRow.getString("title");
+                        }
+                    }
                 }
-
                 int resultId;
                 try (PreparedStatement statement = connection.prepareStatement(
-                        "INSERT INTO exam_results(student_id,score,total_marks) VALUES(?,?,?)",
+                        "INSERT INTO exam_results(exam_id,exam_title,student_id,score,total_marks) VALUES(?,?,?,?,?)",
                         Statement.RETURN_GENERATED_KEYS)) {
-                    statement.setInt(1, studentId);
-                    statement.setInt(2, score);
-                    statement.setInt(3, total);
+                    if (savedExamId == null) statement.setNull(1, java.sql.Types.INTEGER);
+                    else statement.setInt(1, savedExamId);
+                    statement.setString(2, savedExamTitle == null ? "Deleted by admin" : savedExamTitle);
+                    statement.setInt(3, studentId);
+                    statement.setInt(4, score);
+                    statement.setInt(5, total);
                     statement.executeUpdate();
                     try (ResultSet keys = statement.getGeneratedKeys()) {
                         if (!keys.next()) throw new SQLException("The exam result ID was not returned.");
@@ -72,7 +66,6 @@ public class ResultDao {
                     }
                     statement.executeBatch();
                 }
-
                 connection.commit();
                 return resultId;
             } catch (SQLException e) {
@@ -82,19 +75,11 @@ public class ResultDao {
         }
     }
 
-    private void lockStudent(Connection connection, int studentId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id FROM students WHERE id=? FOR UPDATE")) {
-            statement.setInt(1, studentId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) throw new SQLException("The student account no longer exists.");
-            }
-        }
-    }
-
     public List<Result> forStudent(int studentId) throws SQLException {
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+                + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id "
+                + "WHERE r.student_id=? ORDER BY r.submitted_at DESC,r.id DESC";
         List<Result> rows = new ArrayList<>();
-        String sql = "SELECT r.id,s.name,r.score,r.total_marks,r.submitted_at FROM exam_results r JOIN students s ON s.id=r.student_id WHERE r.student_id=? ORDER BY r.submitted_at DESC";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, studentId);
@@ -106,8 +91,10 @@ public class ResultDao {
     }
 
     public List<Result> all() throws SQLException {
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+                + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id "
+                + "ORDER BY r.submitted_at DESC,r.id DESC";
         List<Result> rows = new ArrayList<>();
-        String sql = "SELECT r.id,s.name,r.score,r.total_marks,r.submitted_at FROM exam_results r JOIN students s ON s.id=r.student_id ORDER BY r.submitted_at DESC";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -116,14 +103,29 @@ public class ResultDao {
         return rows;
     }
 
+    public Result find(int resultId) throws SQLException {
+        String sql = "SELECT r.id,r.exam_id,COALESCE(r.exam_title,e.title,'Deleted by admin') AS exam_title,s.name,r.score,r.total_marks,r.submitted_at "
+                + "FROM exam_results r LEFT JOIN exams e ON e.id=r.exam_id JOIN students s ON s.id=r.student_id WHERE r.id=?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, resultId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? readResult(result) : null;
+            }
+        }
+    }
+
     private Result readResult(ResultSet result) throws SQLException {
-        return new Result(result.getInt(1), result.getString(2), result.getInt(3),
-                result.getInt(4), result.getTimestamp(5));
+        int examId = result.getInt(2);
+        Integer savedExamId = result.wasNull() ? null : examId;
+        return new Result(result.getInt(1), savedExamId, result.getString(3), result.getString(4),
+                result.getInt(5), result.getInt(6), result.getTimestamp(7));
     }
 
     public List<Map<String, Object>> answers(int resultId) throws SQLException {
         List<Map<String, Object>> rows = new ArrayList<>();
-        String sql = "SELECT question_text,option_a,option_b,option_c,option_d,selected_option,correct_option,is_correct FROM result_answers WHERE result_id=? ORDER BY id";
+        String sql = "SELECT question_text,option_a,option_b,option_c,option_d,selected_option,correct_option,is_correct "
+                + "FROM result_answers WHERE result_id=? ORDER BY id";
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, resultId);

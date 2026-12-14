@@ -1,15 +1,159 @@
 package com.example.exam.servlet;
-import com.example.exam.dao.*;import com.example.exam.model.Question;import com.example.exam.util.Database;
-import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;
-@WebServlet(urlPatterns={"/admin/dashboard","/admin/questions","/admin/question/save","/admin/question/delete","/admin/results","/admin/result"})
+
+import com.example.exam.dao.ExamDao;
+import com.example.exam.dao.QuestionDao;
+import com.example.exam.dao.ResultDao;
+import com.example.exam.model.Exam;
+import com.example.exam.model.Question;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+@WebServlet(urlPatterns = {
+        "/admin/dashboard", "/admin/questions", "/admin/question/save", "/admin/question/delete",
+        "/admin/exams", "/admin/exam/save", "/admin/exam/delete", "/admin/results", "/admin/result"
+})
 public class AdminServlet extends HttpServlet {
- private final QuestionDao questions=new QuestionDao();private final ResultDao results=new ResultDao();
- protected void doGet(HttpServletRequest q,HttpServletResponse s)throws ServletException,IOException{try{switch(q.getServletPath()){
-  case "/admin/dashboard"->{q.setAttribute("questionCount",questions.all().size());q.setAttribute("results",results.all());view(q,s,"admin/dashboard.jsp");}
-  case "/admin/questions"->{q.setAttribute("questions",questions.all());String id=q.getParameter("edit");if(id!=null)q.setAttribute("question",questions.find(Integer.parseInt(id)));view(q,s,"admin/questions.jsp");}
-  case "/admin/results"->{q.setAttribute("results",results.all());view(q,s,"admin/results.jsp");}
-  case "/admin/result"->{q.setAttribute("answers",results.answers(Integer.parseInt(q.getParameter("id"))));view(q,s,"admin/result.jsp");}
- }}catch(Exception e){throw new ServletException(e);}}
- protected void doPost(HttpServletRequest q,HttpServletResponse s)throws ServletException,IOException{q.setCharacterEncoding("UTF-8");try{if(q.getServletPath().equals("/admin/question/delete")){questions.delete(Integer.parseInt(q.getParameter("id")));}else{Question x=new Question();String id=q.getParameter("id");if(id!=null&&!id.isBlank())x.setId(Integer.parseInt(id));x.setText(q.getParameter("text").trim());x.setOptionA(q.getParameter("a").trim());x.setOptionB(q.getParameter("b").trim());x.setOptionC(q.getParameter("c").trim());x.setOptionD(q.getParameter("d").trim());x.setCorrectOption(q.getParameter("correct"));x.setMarks(Math.max(1,Integer.parseInt(q.getParameter("marks"))));if(x.getText().isBlank()||x.getOptionA().isBlank()||x.getOptionB().isBlank()||x.getOptionC().isBlank()||x.getOptionD().isBlank()||x.getCorrectOption()==null||!x.getCorrectOption().matches("[ABCD]"))throw new IllegalArgumentException("Complete all question fields.");questions.save(x);}s.sendRedirect(q.getContextPath()+"/admin/questions");}catch(Exception e){throw new ServletException(e);}}
- private void view(HttpServletRequest q,HttpServletResponse s,String path)throws ServletException,IOException{q.getRequestDispatcher("/WEB-INF/views/"+path).forward(q,s);}
+    private final QuestionDao questions = new QuestionDao();
+    private final ExamDao exams = new ExamDao();
+    private final ResultDao results = new ResultDao();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        try {
+            switch (req.getServletPath()) {
+                case "/admin/dashboard" -> {
+                    req.setAttribute("questionCount", questions.all().size());
+                    req.setAttribute("examCount", exams.all().size());
+                    req.setAttribute("results", results.all());
+                    view(req, res, "admin/dashboard.jsp");
+                }
+                case "/admin/questions" -> {
+                    req.setAttribute("questions", questions.all());
+                    String id = req.getParameter("edit");
+                    if (id != null) req.setAttribute("question", questions.find(Integer.parseInt(id)));
+                    view(req, res, "admin/questions.jsp");
+                }
+                case "/admin/exams" -> showExams(req, res);
+                case "/admin/results" -> {
+                    req.setAttribute("results", results.all());
+                    view(req, res, "admin/results.jsp");
+                }
+                case "/admin/result" -> {
+                    int resultId = Integer.parseInt(req.getParameter("id"));
+                    req.setAttribute("result", results.find(resultId));
+                    req.setAttribute("answers", results.answers(resultId));
+                    view(req, res, "admin/result.jsp");
+                }
+                default -> res.sendError(HttpServletResponse.SC_NOT_FOUND);
+            }
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    private void showExams(HttpServletRequest req, HttpServletResponse res) throws Exception {
+        req.setAttribute("exams", exams.all());
+        req.setAttribute("questions", questions.all());
+        String editId = req.getParameter("edit");
+        if (editId != null && !editId.isBlank()) {
+            int id = Integer.parseInt(editId);
+            req.setAttribute("exam", exams.find(id));
+            req.setAttribute("selectedQuestionIds", exams.questionIds(id));
+        } else {
+            req.setAttribute("selectedQuestionIds", List.of());
+        }
+        HttpSession session = req.getSession(false);
+        if (session != null) {
+            req.setAttribute("adminMessage", session.getAttribute("adminMessage"));
+            session.removeAttribute("adminMessage");
+        }
+        view(req, res, "admin/exams.jsp");
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String path = req.getServletPath();
+        try {
+            switch (path) {
+                case "/admin/question/delete" -> questions.delete(Integer.parseInt(req.getParameter("id")));
+                case "/admin/question/save" -> saveQuestion(req);
+                case "/admin/exam/save" -> saveExam(req);
+                case "/admin/exam/delete" -> {
+                    try {
+                        exams.delete(Integer.parseInt(req.getParameter("id")));
+                        req.getSession().setAttribute("adminMessage", "Exam deleted. Student result records are preserved and labeled as deleted by admin.");
+                    } catch (SQLException e) {
+                        req.getSession().setAttribute("adminMessage", e.getMessage());
+                    }
+                    res.sendRedirect(req.getContextPath() + "/admin/exams");
+                    return;
+                }
+                default -> {
+                    res.sendError(HttpServletResponse.SC_NOT_FOUND);
+                    return;
+                }
+            }
+            String destination = path.startsWith("/admin/exam/") ? "/admin/exams" : "/admin/questions";
+            res.sendRedirect(req.getContextPath() + destination);
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    private void saveQuestion(HttpServletRequest req) throws Exception {
+        Question question = new Question();
+        String id = req.getParameter("id");
+        if (id != null && !id.isBlank()) question.setId(Integer.parseInt(id));
+        question.setText(value(req, "text"));
+        question.setOptionA(value(req, "a"));
+        question.setOptionB(value(req, "b"));
+        question.setOptionC(value(req, "c"));
+        question.setOptionD(value(req, "d"));
+        question.setCorrectOption(value(req, "correct"));
+        question.setMarks(Math.max(1, Integer.parseInt(req.getParameter("marks"))));
+        if (question.getText().isBlank() || question.getOptionA().isBlank() || question.getOptionB().isBlank()
+                || question.getOptionC().isBlank() || question.getOptionD().isBlank()
+                || !question.getCorrectOption().matches("[ABCD]")) {
+            throw new IllegalArgumentException("Complete all question fields.");
+        }
+        questions.save(question);
+    }
+
+    private void saveExam(HttpServletRequest req) throws Exception {
+        String title = value(req, "title");
+        String description = value(req, "description");
+        int duration = Integer.parseInt(req.getParameter("durationMinutes"));
+        if (title.isBlank() || title.length() > 160 || description.length() > 1000 || duration < 1 || duration > 240) {
+            throw new IllegalArgumentException("Enter an exam title, a description under 1000 characters, and a duration from 1 to 240 minutes.");
+        }
+        Set<Integer> questionIds = new LinkedHashSet<>();
+        String[] values = req.getParameterValues("questionIds");
+        if (values != null) for (String value : values) questionIds.add(Integer.parseInt(value));
+        if (questionIds.isEmpty()) throw new IllegalArgumentException("Select at least one question for this exam.");
+
+        String idValue = req.getParameter("id");
+        int id = idValue == null || idValue.isBlank() ? 0 : Integer.parseInt(idValue);
+        Exam exam = new Exam(id, title, description, duration, req.getParameter("active") != null, 0, 0);
+        exams.save(exam, new ArrayList<>(questionIds));
+    }
+
+    private String value(HttpServletRequest req, String name) {
+        String value = req.getParameter(name);
+        return value == null ? "" : value.trim();
+    }
+
+    private void view(HttpServletRequest req, HttpServletResponse res, String path) throws ServletException, IOException {
+        req.getRequestDispatcher("/WEB-INF/views/" + path).forward(req, res);
+    }
 }
