@@ -45,6 +45,24 @@ if ($LASTEXITCODE -ne 0) { throw "Maven build failed with exit code $LASTEXITCOD
 
 $war = Join-Path $projectRoot "target/online-exam-system.war"
 $webapps = Join-Path $env:TOMCAT_HOME "webapps"
+$deployedApp = Join-Path $webapps "online-exam-system"
+$compiledApp = Join-Path (Join-Path $env:TOMCAT_HOME "work/Catalina/localhost") "online-exam-system"
+if (Test-Path -LiteralPath $deployedApp) {
+    $resolvedWebapps = [System.IO.Path]::GetFullPath($webapps).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+    $resolvedDeployedApp = [System.IO.Path]::GetFullPath($deployedApp)
+    if (-not $resolvedDeployedApp.StartsWith($resolvedWebapps, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing to remove a deployment folder outside Tomcat's webapps directory."
+    }
+    Remove-Item -LiteralPath $resolvedDeployedApp -Recurse -Force
+}
+if (Test-Path -LiteralPath $compiledApp) {
+    $resolvedWork = [System.IO.Path]::GetFullPath((Join-Path $env:TOMCAT_HOME "work/Catalina/localhost")).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+    $resolvedCompiledApp = [System.IO.Path]::GetFullPath($compiledApp)
+    if (-not $resolvedCompiledApp.StartsWith($resolvedWork, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Refusing to remove a JSP cache folder outside Tomcat's work directory."
+    }
+    Remove-Item -LiteralPath $resolvedCompiledApp -Recurse -Force
+}
 Copy-Item -LiteralPath $war -Destination $webapps -Force
 $serverXml = Join-Path $env:TOMCAT_HOME "conf/server.xml"
 $serverConfig = [System.IO.File]::ReadAllText($serverXml)
