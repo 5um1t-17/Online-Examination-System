@@ -16,6 +16,7 @@ public class AuthServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        preventCaching(res);
         String path = req.getServletPath();
         if (path.equals("/logout")) {
             HttpSession session = req.getSession(false);
@@ -23,11 +24,24 @@ public class AuthServlet extends HttpServlet {
             res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
+        HttpSession session = req.getSession(false);
+        if (session != null) {
+            String role = (String) session.getAttribute("role");
+            if ("admin".equals(role)) {
+                res.sendRedirect(req.getContextPath() + "/admin/dashboard");
+                return;
+            }
+            if ("student".equals(role)) {
+                res.sendRedirect(req.getContextPath() + "/student/dashboard");
+                return;
+            }
+        }
         req.getRequestDispatcher(viewFor(path, false)).forward(req, res);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        preventCaching(res);
         req.setCharacterEncoding("UTF-8");
         String path = req.getServletPath();
         try {
@@ -95,5 +109,11 @@ public class AuthServlet extends HttpServlet {
     private String value(HttpServletRequest req, String key) {
         String value = req.getParameter(key);
         return value == null ? "" : value.trim();
+    }
+
+    private void preventCaching(HttpServletResponse res) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        res.setHeader("Pragma", "no-cache");
+        res.setDateHeader("Expires", 0);
     }
 }
