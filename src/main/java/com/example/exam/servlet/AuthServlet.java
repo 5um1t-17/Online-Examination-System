@@ -1,15 +1,99 @@
 package com.example.exam.servlet;
 
-import com.example.exam.dao.UserDao;import com.example.exam.util.PasswordUtil;
-import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;
+import com.example.exam.dao.UserDao;
+import com.example.exam.util.PasswordUtil;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
 
-@WebServlet(urlPatterns={"/login","/register","/admin-login","/logout"})
+@WebServlet(urlPatterns = {"/login", "/register", "/admin-login", "/logout"})
 public class AuthServlet extends HttpServlet {
- private final UserDao users=new UserDao();
- protected void doGet(HttpServletRequest req,HttpServletResponse res)throws ServletException,IOException{String path=req.getServletPath();if(path.equals("/logout")){HttpSession s=req.getSession(false);if(s!=null)s.invalidate();res.sendRedirect(req.getContextPath()+"/login");return;}req.getRequestDispatcher("/WEB-INF/views/"+(path.equals("/admin-login")?"admin/login.jsp":path.equals("/register")?"student/register.jsp":"student/login.jsp")).forward(req,res);}
- protected void doPost(HttpServletRequest req,HttpServletResponse res)throws ServletException,IOException{String path=req.getServletPath();req.setCharacterEncoding("UTF-8");try{
-  if(path.equals("/register")){String name=val(req,"name"),email=val(req,"email").toLowerCase(),password=req.getParameter("password");if(name.length()<2||email.isBlank()||password==null||password.length()<8){req.setAttribute("error","Enter your name, email, and a password of at least 8 characters.");req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req,res);return;}if(users.emailExists(email)){req.setAttribute("error","An account with that email already exists.");req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req,res);return;}users.register(name,email,PasswordUtil.hash(password));req.getSession(true).setAttribute("flash","Account created. You can now sign in.");res.sendRedirect(req.getContextPath()+"/login");return;}
-  boolean admin=path.equals("/admin-login");String login=val(req,admin?"username":"email");UserDao.User u=admin?users.findAdmin(login):users.findStudent(login.toLowerCase());String password=req.getParameter("password");if(u==null||password==null||!PasswordUtil.verify(password,u.passwordHash())){req.setAttribute("error","Invalid username or password.");req.getRequestDispatcher("/WEB-INF/views/"+(admin?"admin/login.jsp":"student/login.jsp")).forward(req,res);return;}HttpSession old=req.getSession(false);if(old!=null)old.invalidate();HttpSession session=req.getSession(true);session.setAttribute("userId",u.id());session.setAttribute("name",u.name());session.setAttribute("role",admin?"admin":"student");res.sendRedirect(req.getContextPath()+(admin?"/admin/dashboard":"/student/dashboard"));
- }catch(Exception e){throw new ServletException(e);}}
- private String val(HttpServletRequest r,String k){String v=r.getParameter(k);return v==null?"":v.trim();}
+    private final UserDao users = new UserDao();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        String path = req.getServletPath();
+        if (path.equals("/logout")) {
+            HttpSession session = req.getSession(false);
+            if (session != null) session.invalidate();
+            res.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+        req.getRequestDispatcher(viewFor(path, false)).forward(req, res);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String path = req.getServletPath();
+        try {
+            if (path.equals("/register")) {
+                registerStudent(req, res);
+                return;
+            }
+
+            boolean admin = path.equals("/admin-login");
+            String login = value(req, admin ? "username" : "email");
+            UserDao.User user = admin ? users.findAdmin(login) : users.findStudent(login.toLowerCase());
+            String password = req.getParameter("password");
+            if (user == null || password == null || !PasswordUtil.verify(password, user.passwordHash())) {
+                req.setAttribute("error", "Invalid username or password.");
+                req.getRequestDispatcher(viewFor(path, admin)).forward(req, res);
+                return;
+            }
+
+            signIn(req, user, admin ? "admin" : "student");
+            res.sendRedirect(req.getContextPath() + (admin ? "/admin/dashboard" : "/student/dashboard"));
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    private void registerStudent(HttpServletRequest req, HttpServletResponse res) throws Exception {
+        String name = value(req, "name");
+        String email = value(req, "email").toLowerCase();
+        String password = req.getParameter("password");
+        if (name.length() < 2 || email.isBlank() || password == null || password.length() < 8) {
+            req.setAttribute("error", "Enter your name, email, and a password of at least 8 characters.");
+            req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req, res);
+            return;
+        }
+        if (users.emailExists(email)) {
+            req.setAttribute("error", "An account with that email already exists.");
+            req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req, res);
+            return;
+        }
+        if (!users.register(name, email, PasswordUtil.hash(password))) {
+            throw new ServletException("The student account could not be created.");
+        }
+
+        UserDao.User student = users.findStudent(email);
+        if (student == null) throw new ServletException("The new student account could not be loaded.");
+        signIn(req, student, "student");
+        res.sendRedirect(req.getContextPath() + "/student/dashboard");
+    }
+
+    private void signIn(HttpServletRequest req, UserDao.User user, String role) {
+        HttpSession previous = req.getSession(false);
+        if (previous != null) previous.invalidate();
+        HttpSession session = req.getSession(true);
+        session.setAttribute("userId", user.id());
+        session.setAttribute("name", user.name());
+        session.setAttribute("role", role);
+    }
+
+    private String viewFor(String path, boolean admin) {
+        if (path.equals("/admin-login") || admin) return "/WEB-INF/views/admin/login.jsp";
+        if (path.equals("/register")) return "/WEB-INF/views/student/register.jsp";
+        return "/WEB-INF/views/student/login.jsp";
+    }
+
+    private String value(HttpServletRequest req, String key) {
+        String value = req.getParameter(key);
+        return value == null ? "" : value.trim();
+    }
 }

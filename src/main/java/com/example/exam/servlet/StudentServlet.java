@@ -1,14 +1,116 @@
 package com.example.exam.servlet;
-import com.example.exam.dao.*;import com.example.exam.model.*;import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;import java.util.*;
-@WebServlet(urlPatterns={"/student/dashboard","/student/exam","/student/results","/student/result"})
+
+import com.example.exam.dao.QuestionDao;
+import com.example.exam.dao.ResultDao;
+import com.example.exam.model.Question;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@WebServlet(urlPatterns = {"/student/dashboard", "/student/exam", "/student/results", "/student/result"})
 public class StudentServlet extends HttpServlet {
- private final QuestionDao questions=new QuestionDao();private final ResultDao results=new ResultDao();
- protected void doGet(HttpServletRequest q,HttpServletResponse s)throws ServletException,IOException{try{int uid=(int)q.getSession().getAttribute("userId");switch(q.getServletPath()){
- case "/student/dashboard"->{q.setAttribute("results",results.forStudent(uid));view(q,s,"student/dashboard.jsp");}
- case "/student/exam"->{List<Question> exam=questions.forExam();if(exam.isEmpty()){q.setAttribute("error","The exam is not ready yet. Please check back later.");}q.getSession().setAttribute("activeExam",exam);view(q,s,"student/exam.jsp");}
- case "/student/results"->{q.setAttribute("results",results.forStudent(uid));view(q,s,"student/results.jsp");}
- case "/student/result"->{int rid=Integer.parseInt(q.getParameter("id"));boolean owns=results.forStudent(uid).stream().anyMatch(r->r.getId()==rid);if(!owns){s.sendError(404);return;}q.setAttribute("answers",results.answers(rid));q.setAttribute("result",results.forStudent(uid).stream().filter(r->r.getId()==rid).findFirst().orElseThrow());view(q,s,"student/result.jsp");}
- }}catch(Exception e){throw new ServletException(e);}}
- protected void doPost(HttpServletRequest q,HttpServletResponse s)throws ServletException,IOException{try{HttpSession session=q.getSession();@SuppressWarnings("unchecked") List<Question> exam=(List<Question>)session.getAttribute("activeExam");if(exam==null||exam.isEmpty()){s.sendRedirect(q.getContextPath()+"/student/exam");return;}Map<Integer,String> answers=new HashMap<>();int score=0,total=0;for(Question x:exam){String selected=q.getParameter("q"+x.getId());if(selected!=null&&!selected.matches("[ABCD]"))selected=null;answers.put(x.getId(),selected);total+=x.getMarks();if(x.getCorrectOption().equals(selected))score+=x.getMarks();}int rid=results.save((int)session.getAttribute("userId"),score,total,answers,exam);session.removeAttribute("activeExam");s.sendRedirect(q.getContextPath()+"/student/result?id="+rid);}catch(Exception e){throw new ServletException(e);}}
- private void view(HttpServletRequest q,HttpServletResponse s,String p)throws ServletException,IOException{q.getRequestDispatcher("/WEB-INF/views/"+p).forward(q,s);}
+    private static final long EXAM_DURATION_MILLIS = 30 * 60 * 1000L;
+    private final QuestionDao questions = new QuestionDao();
+    private final ResultDao results = new ResultDao();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        try {
+            int userId = (int) req.getSession().getAttribute("userId");
+            switch (req.getServletPath()) {
+                case "/student/dashboard" -> {
+                    req.setAttribute("results", results.forStudent(userId));
+                    view(req, res, "student/dashboard.jsp");
+                }
+                case "/student/exam" -> showExam(req, res);
+                case "/student/results" -> {
+                    req.setAttribute("results", results.forStudent(userId));
+                    view(req, res, "student/results.jsp");
+                }
+                case "/student/result" -> {
+                    int resultId = Integer.parseInt(req.getParameter("id"));
+                    var studentResults = results.forStudent(userId);
+                    var result = studentResults.stream().filter(row -> row.getId() == resultId).findFirst();
+                    if (result.isEmpty()) {
+                        res.sendError(HttpServletResponse.SC_NOT_FOUND);
+                        return;
+                    }
+                    req.setAttribute("answers", results.answers(resultId));
+                    req.setAttribute("result", result.get());
+                    view(req, res, "student/result.jsp");
+                }
+                default -> res.sendError(HttpServletResponse.SC_NOT_FOUND);
+            }
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void showExam(HttpServletRequest req, HttpServletResponse res) throws Exception {
+        HttpSession session = req.getSession();
+        List<Question> exam = (List<Question>) session.getAttribute("activeExam");
+        if (exam == null || exam.isEmpty()) {
+            exam = questions.forExam();
+            if (!exam.isEmpty()) {
+                session.setAttribute("activeExam", exam);
+                session.setAttribute("activeExamStartedAt", System.currentTimeMillis());
+            }
+        }
+        if (exam.isEmpty()) {
+            session.removeAttribute("activeExamStartedAt");
+            req.setAttribute("error", "The exam is not ready yet. Please check back later.");
+        } else {
+            Long startedAt = (Long) session.getAttribute("activeExamStartedAt");
+            if (startedAt == null) {
+                startedAt = System.currentTimeMillis();
+                session.setAttribute("activeExamStartedAt", startedAt);
+            }
+            req.setAttribute("examDeadline", startedAt + EXAM_DURATION_MILLIS);
+        }
+        view(req, res, "student/exam.jsp");
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        try {
+            HttpSession session = req.getSession();
+            @SuppressWarnings("unchecked")
+            List<Question> exam = (List<Question>) session.getAttribute("activeExam");
+            if (exam == null || exam.isEmpty()) {
+                res.sendRedirect(req.getContextPath() + "/student/exam");
+                return;
+            }
+
+            Map<Integer, String> answers = new HashMap<>();
+            int score = 0;
+            int total = 0;
+            for (Question question : exam) {
+                String selected = req.getParameter("q" + question.getId());
+                if (selected != null && !selected.matches("[ABCD]")) selected = null;
+                answers.put(question.getId(), selected);
+                total += question.getMarks();
+                if (question.getCorrectOption().equals(selected)) score += question.getMarks();
+            }
+
+            int resultId = results.save((int) session.getAttribute("userId"), score, total, answers, exam);
+            session.removeAttribute("activeExam");
+            session.removeAttribute("activeExamStartedAt");
+            res.sendRedirect(req.getContextPath() + "/student/result?id=" + resultId);
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    private void view(HttpServletRequest req, HttpServletResponse res, String path) throws ServletException, IOException {
+        req.getRequestDispatcher("/WEB-INF/views/" + path).forward(req, res);
+    }
 }
