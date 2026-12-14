@@ -1,0 +1,16 @@
+package com.example.exam.dao;
+
+import com.example.exam.model.Question;
+import com.example.exam.model.Result;
+import com.example.exam.util.Database;
+import java.sql.*;
+import java.util.*;
+
+public class ResultDao {
+    public int save(int studentId,int score,int total,Map<Integer,String> answers,List<Question> questions)throws SQLException{
+        try(Connection c=Database.getConnection()){c.setAutoCommit(false);try(PreparedStatement p=c.prepareStatement("INSERT INTO exam_results(student_id,score,total_marks) VALUES(?,?,?)",Statement.RETURN_GENERATED_KEYS)){p.setInt(1,studentId);p.setInt(2,score);p.setInt(3,total);p.executeUpdate();try(ResultSet k=p.getGeneratedKeys()){k.next();int resultId=k.getInt(1);try(PreparedStatement a=c.prepareStatement("INSERT INTO result_answers(result_id,question_id,question_text,option_a,option_b,option_c,option_d,selected_option,correct_option,is_correct) VALUES(?,?,?,?,?,?,?,?,?,?)")){for(Question q:questions){String selected=answers.get(q.getId());a.setInt(1,resultId);a.setInt(2,q.getId());a.setString(3,q.getText());a.setString(4,q.getOptionA());a.setString(5,q.getOptionB());a.setString(6,q.getOptionC());a.setString(7,q.getOptionD());a.setString(8,selected);a.setString(9,q.getCorrectOption());a.setBoolean(10,q.getCorrectOption().equals(selected));a.addBatch();}a.executeBatch();}c.commit();return resultId;}}catch(SQLException e){c.rollback();throw e;}finally{c.setAutoCommit(true);}}
+    }
+    public List<Result> forStudent(int studentId)throws SQLException{List<Result> rows=new ArrayList<>();String sql="SELECT r.id,s.name,r.score,r.total_marks,r.submitted_at FROM exam_results r JOIN students s ON s.id=r.student_id WHERE r.student_id=? ORDER BY r.submitted_at DESC";try(Connection c=Database.getConnection();PreparedStatement p=c.prepareStatement(sql)){p.setInt(1,studentId);try(ResultSet r=p.executeQuery()){while(r.next())rows.add(new Result(r.getInt(1),r.getString(2),r.getInt(3),r.getInt(4),r.getTimestamp(5)));}}return rows;}
+    public List<Result> all()throws SQLException{List<Result> rows=new ArrayList<>();String sql="SELECT r.id,s.name,r.score,r.total_marks,r.submitted_at FROM exam_results r JOIN students s ON s.id=r.student_id ORDER BY r.submitted_at DESC";try(Connection c=Database.getConnection();PreparedStatement p=c.prepareStatement(sql);ResultSet r=p.executeQuery()){while(r.next())rows.add(new Result(r.getInt(1),r.getString(2),r.getInt(3),r.getInt(4),r.getTimestamp(5)));}return rows;}
+    public List<Map<String,Object>> answers(int resultId)throws SQLException{List<Map<String,Object>> rows=new ArrayList<>();String sql="SELECT question_text,option_a,option_b,option_c,option_d,selected_option,correct_option,is_correct FROM result_answers WHERE result_id=? ORDER BY id";try(Connection c=Database.getConnection();PreparedStatement p=c.prepareStatement(sql)){p.setInt(1,resultId);try(ResultSet r=p.executeQuery()){while(r.next()){Map<String,Object> m=new HashMap<>();m.put("text",r.getString(1));m.put("A",r.getString(2));m.put("B",r.getString(3));m.put("C",r.getString(4));m.put("D",r.getString(5));m.put("selected",r.getString(6));m.put("correct",r.getString(7));m.put("isCorrect",r.getBoolean(8));rows.add(m);}}}return rows;}
+}
