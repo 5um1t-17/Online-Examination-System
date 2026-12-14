@@ -182,16 +182,72 @@ public class AdminServlet extends HttpServlet {
         Set<Integer> questionIds = new LinkedHashSet<>();
         String[] values = req.getParameterValues("questionIds");
         if (values != null) for (String value : values) questionIds.add(Integer.parseInt(value));
+        List<Question> newQuestions = readNewQuestions(req);
         boolean active = req.getParameter("active") != null;
-        if (active && questionIds.isEmpty()) {
+        if (active && questionIds.isEmpty() && newQuestions.isEmpty()) {
             throw new IllegalArgumentException("Select at least one question before making the exam visible to students.");
         }
 
         String idValue = req.getParameter("id");
         int id = idValue == null || idValue.isBlank() ? 0 : Integer.parseInt(idValue);
         Exam exam = new Exam(id, title, description, duration, active, 0, 0);
-        exams.save(exam, new ArrayList<>(questionIds));
-        return questionIds.isEmpty();
+        exams.save(exam, new ArrayList<>(questionIds), newQuestions);
+        return questionIds.isEmpty() && newQuestions.isEmpty();
+    }
+
+    private List<Question> readNewQuestions(HttpServletRequest req) {
+        String[] texts = req.getParameterValues("newQuestionText");
+        String[] optionsA = req.getParameterValues("newOptionA");
+        String[] optionsB = req.getParameterValues("newOptionB");
+        String[] optionsC = req.getParameterValues("newOptionC");
+        String[] optionsD = req.getParameterValues("newOptionD");
+        String[] correctOptions = req.getParameterValues("newCorrectOption");
+        String[] marksValues = req.getParameterValues("newMarks");
+        int rowCount = Math.max(Math.max(length(texts), length(optionsA)), Math.max(Math.max(length(optionsB), length(optionsC)),
+                Math.max(Math.max(length(optionsD), length(correctOptions)), length(marksValues))));
+        if (rowCount > 100) throw new IllegalArgumentException("An exam can contain at most 100 new questions at a time.");
+
+        List<Question> newQuestions = new ArrayList<>();
+        for (int i = 0; i < rowCount; i++) {
+            Question question = new Question();
+            question.setText(valueAt(texts, i));
+            question.setOptionA(valueAt(optionsA, i));
+            question.setOptionB(valueAt(optionsB, i));
+            question.setOptionC(valueAt(optionsC, i));
+            question.setOptionD(valueAt(optionsD, i));
+            String correct = valueAt(correctOptions, i);
+            String marksValue = valueAt(marksValues, i);
+
+            boolean blank = question.getText().isBlank() && question.getOptionA().isBlank()
+                    && question.getOptionB().isBlank() && question.getOptionC().isBlank() && question.getOptionD().isBlank();
+            if (blank) continue;
+            if (question.getText().length() > 5000 || question.getOptionA().length() > 500
+                    || question.getOptionB().length() > 500 || question.getOptionC().length() > 500
+                    || question.getOptionD().length() > 500 || !correct.matches("[ABCD]")) {
+                throw new IllegalArgumentException("Complete each new question. Question text is limited to 5000 characters and each option to 500.");
+            }
+            int marks;
+            try {
+                marks = Integer.parseInt(marksValue);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Enter a valid mark value for each new question.");
+            }
+            if (marks < 1 || marks > 100) throw new IllegalArgumentException("Question marks must be from 1 to 100.");
+            question.setCorrectOption(correct);
+            question.setMarks(marks);
+            if (question.getText().isBlank() || question.getOptionA().isBlank() || question.getOptionB().isBlank()
+                    || question.getOptionC().isBlank() || question.getOptionD().isBlank()) {
+                throw new IllegalArgumentException("Complete the question text and all four answer options.");
+            }
+            newQuestions.add(question);
+        }
+        return newQuestions;
+    }
+
+    private int length(String[] values) { return values == null ? 0 : values.length; }
+
+    private String valueAt(String[] values, int index) {
+        return values == null || index >= values.length || values[index] == null ? "" : values[index].trim();
     }
 
     private String value(HttpServletRequest req, String name) {

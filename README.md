@@ -31,7 +31,7 @@ The real `.env` is ignored by Git. Only `.env.example` is committed; never put r
 ## How it works
 
 - Students register with a unique email and a password of at least eight characters. Passwords use PBKDF2 with a random salt.
-- Admins assign questions to each exam. Empty exams can be saved as closed drafts; an exam must have at least one assigned question before it can be opened to students.
+- Admins can write new questions while creating or editing an exam; these questions are added to the reusable question bank. Existing bank questions can also be assigned. Empty exams can be saved as closed drafts, but an exam needs at least one question before it can be opened to students.
 - Students can submit unanswered questions; unanswered questions receive zero marks.
 - Scoring runs on the server. Each submitted answer is saved with a snapshot of its question and options so past reviews remain readable after question edits or deletion.
 - `/admin/questions` provides create, edit, and delete operations. `/admin/results` lists all student attempts.

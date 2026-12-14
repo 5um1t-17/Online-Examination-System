@@ -1,6 +1,7 @@
 package com.example.exam.dao;
 
 import com.example.exam.model.Exam;
+import com.example.exam.model.Question;
 import com.example.exam.util.Database;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -67,6 +68,10 @@ public class ExamDao {
     }
 
     public int save(Exam exam, List<Integer> questionIds) throws SQLException {
+        return save(exam, questionIds, List.of());
+    }
+
+    public int save(Exam exam, List<Integer> questionIds, List<Question> newQuestions) throws SQLException {
         Set<Integer> uniqueIds = new LinkedHashSet<>(questionIds);
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
@@ -93,6 +98,24 @@ public class ExamDao {
                         try (ResultSet keys = statement.getGeneratedKeys()) {
                             if (!keys.next()) throw new SQLException("The exam ID was not returned.");
                             examId = keys.getInt(1);
+                        }
+                    }
+                }
+
+                String createQuestionSql = "INSERT INTO questions(question_text,option_a,option_b,option_c,option_d,correct_option,marks) VALUES(?,?,?,?,?,?,?)";
+                for (Question question : newQuestions) {
+                    try (PreparedStatement statement = connection.prepareStatement(createQuestionSql, Statement.RETURN_GENERATED_KEYS)) {
+                        statement.setString(1, question.getText());
+                        statement.setString(2, question.getOptionA());
+                        statement.setString(3, question.getOptionB());
+                        statement.setString(4, question.getOptionC());
+                        statement.setString(5, question.getOptionD());
+                        statement.setString(6, question.getCorrectOption());
+                        statement.setInt(7, question.getMarks());
+                        statement.executeUpdate();
+                        try (ResultSet keys = statement.getGeneratedKeys()) {
+                            if (!keys.next()) throw new SQLException("The new question ID was not returned.");
+                            uniqueIds.add(keys.getInt(1));
                         }
                     }
                 }

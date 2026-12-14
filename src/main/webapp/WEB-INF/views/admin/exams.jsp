@@ -23,16 +23,44 @@
           <input class="form-control mb-3" id="durationMinutes" name="durationMinutes" type="number" min="1" max="240" value="${empty exam ? 30 : exam.durationMinutes}" required>
 
           <div class="form-check mb-3">
-            <input class="form-check-input" id="examActive" name="active" type="checkbox" value="true" <c:if test="${empty questions}">disabled</c:if> <c:if test="${not empty questions and (empty exam or exam.active)}">checked</c:if>>
+            <input class="form-check-input" id="examActive" name="active" type="checkbox" value="true" <c:if test="${empty exam or exam.active}">checked</c:if>>
             <label class="form-check-label" for="examActive">Visible to students</label>
-            <c:if test="${empty questions}"><div class="form-text">Add at least one question before opening this exam.</div></c:if>
+            <div class="form-text">An exam needs at least one question before it can be opened to students.</div>
           </div>
 
           <fieldset class="mb-4">
-            <legend class="form-label">Questions in this exam</legend>
+            <legend class="form-label">Write questions for this exam</legend>
+            <p class="small text-secondary">Write questions here to add them to this exam and the question bank, or reuse saved questions below.</p>
+            <div id="newQuestionList"></div>
+            <button class="btn btn-sm btn-outline-primary mb-3" id="addNewQuestion" type="button">Add a question</button>
+            <template id="newQuestionTemplate">
+              <section class="new-exam-question card mb-3" data-new-question>
+                <div class="card-body p-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h3 class="h6 mb-0" data-question-heading>New question</h3>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-remove-new-question>Remove</button>
+                  </div>
+                  <label class="form-label">Question text<textarea class="form-control" name="newQuestionText" rows="2" maxlength="5000" required></textarea></label>
+                  <div class="new-question-options mt-3">
+                    <label class="form-label">Option A<input class="form-control" name="newOptionA" maxlength="500" required></label>
+                    <label class="form-label">Option B<input class="form-control" name="newOptionB" maxlength="500" required></label>
+                    <label class="form-label">Option C<input class="form-control" name="newOptionC" maxlength="500" required></label>
+                    <label class="form-label">Option D<input class="form-control" name="newOptionD" maxlength="500" required></label>
+                  </div>
+                  <div class="row g-3 mt-1">
+                    <div class="col-sm-8"><label class="form-label">Correct answer<select class="form-select" name="newCorrectOption" required><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label></div>
+                    <div class="col-sm-4"><label class="form-label">Marks<input class="form-control" name="newMarks" type="number" min="1" max="100" value="1" required></label></div>
+                  </div>
+                </div>
+              </section>
+            </template>
+          </fieldset>
+
+          <fieldset class="mb-4">
+            <legend class="form-label">Reuse questions from the bank <span class="text-secondary fw-normal">(optional)</span></legend>
             <c:choose>
               <c:when test="${empty questions}">
-                <div class="alert alert-info mb-0">The question bank is empty. You can create this as a closed draft, then add questions and edit the exam to open it.<div class="mt-2"><a class="btn btn-sm btn-outline-primary" href="${pageContext.request.contextPath}/admin/questions">Add questions</a></div></div>
+                <div class="alert alert-info mb-0">No saved questions to reuse yet. You can write questions above, or <a href="${pageContext.request.contextPath}/admin/questions">manage the question bank</a>.</div>
               </c:when>
               <c:otherwise>
                 <div class="exam-question-picker">
@@ -48,7 +76,7 @@
           </fieldset>
 
           <button class="btn btn-primary" type="submit">
-            <c:choose><c:when test="${not empty exam}">Save exam changes</c:when><c:when test="${empty questions}">Create draft</c:when><c:otherwise>Create exam</c:otherwise></c:choose>
+            <c:choose><c:when test="${not empty exam}">Save exam changes</c:when><c:otherwise>Create exam</c:otherwise></c:choose>
           </button>
           <c:if test="${not empty exam}"><a class="btn btn-link" href="${pageContext.request.contextPath}/admin/exams">Cancel</a></c:if>
         </form>
@@ -94,5 +122,31 @@
     </section>
   </div>
 </div>
+
+<script>
+  (function () {
+    var list = document.getElementById('newQuestionList');
+    var template = document.getElementById('newQuestionTemplate');
+    var addButton = document.getElementById('addNewQuestion');
+    if (!list || !template || !addButton) return;
+    function updateHeadings() {
+      Array.from(list.querySelectorAll('[data-question-heading]')).forEach(function (heading, index) {
+        heading.textContent = 'New question ' + (index + 1);
+      });
+    }
+    addButton.addEventListener('click', function () {
+      list.appendChild(template.content.cloneNode(true));
+      updateHeadings();
+      var newest = list.querySelectorAll('[data-new-question]');
+      newest[newest.length - 1].querySelector('[name="newQuestionText"]').focus();
+    });
+    list.addEventListener('click', function (event) {
+      var removeButton = event.target.closest('[data-remove-new-question]');
+      if (!removeButton) return;
+      removeButton.closest('[data-new-question]').remove();
+      updateHeadings();
+    });
+  })();
+</script>
 
 <%@ include file="../footer.jspf" %>
