@@ -52,38 +52,13 @@
   document.querySelectorAll('.btn-primary:not(:disabled)').forEach(function (element) {
     if (!element.closest('.auth-card')) border(element);
   });
-  document.querySelectorAll('main > .auth-card').forEach(function (card) {
-    var area = card.parentElement;
-    area.classList.add('auth-motion-area');
+  if (document.querySelector('main > .auth-card')) {
+    document.body.classList.add('has-auth-atmosphere');
     var atmosphere = document.createElement('div');
     atmosphere.className = 'auth-atmosphere';
     atmosphere.setAttribute('aria-hidden', 'true');
-    var drawing = svg('svg', { viewBox: '0 0 1320 650', preserveAspectRatio: 'none', focusable: 'false' });
-    var paths = [
-      'M-35 410 C120 430 195 150 475 225',
-      'M-45 445 C125 468 210 190 480 252',
-      'M-25 475 C130 500 235 238 485 281',
-      'M845 340 C1060 395 1130 115 1360 175',
-      'M840 368 C1065 430 1150 150 1365 207',
-      'M835 397 C1080 465 1170 190 1360 240'
-    ];
-    paths.forEach(function (d, index) {
-      drawing.appendChild(svg('path', { d: d, 'class': 'flow-line', pathLength: '100' }));
-      if (index === 1 || index === 4) {
-        drawing.appendChild(svg('path', {
-          d: d, pathLength: '100',
-          'class': 'flow-light' + (index === 4 ? ' secondary' : '')
-        }));
-      }
-    });
-    [[110, 350], [205, 265], [315, 230], [155, 425], [1040, 350], [1150, 230], [1240, 185], [1110, 410]].forEach(function (point, index) {
-      drawing.appendChild(svg('circle', {
-        cx: point[0], cy: point[1], r: index % 3 === 0 ? 2 : 1.3, 'class': 'dust'
-      }));
-    });
-    atmosphere.appendChild(drawing);
-    area.insertBefore(atmosphere, card);
-  });
+    document.body.prepend(atmosphere);
+  }
   var animationFrame = 0;
   function animateBorders(time) {
     animationFrame = 0;
@@ -112,22 +87,16 @@
   pointer.className = 'motion-pointer';
   pointer.setAttribute('aria-hidden', 'true');
   pointer.innerHTML = '<svg viewBox="0 0 32 36" focusable="false"><path fill="currentColor" d="M29.4 1.9 2.8 13.4c-1.8.8-1.7 2.8.2 3.4l11 3.8 4.6 12c.7 1.9 2.8 1.9 3.4-.1l9.1-28.5c.6-2-0.1-3-1.7-2.1Z"/></svg>';
-  var target = document.createElement('div');
-  target.className = 'motion-target';
-  target.setAttribute('aria-hidden', 'true');
-  target.innerHTML = '<i></i><i></i><i></i><i></i>';
   var particles = document.createElement('div');
   particles.className = 'motion-particles';
   particles.setAttribute('aria-hidden', 'true');
-  document.body.append(particles, target, pointer);
+  document.body.append(particles, pointer);
   var root = document.documentElement;
-  var active = false, current = null, lastX = 0, lastY = 0, lastTime = 0;
+  var active = false, lastX = 0, lastY = 0, lastTime = 0;
   function hide() {
     active = false;
-    current = null;
     root.classList.remove('motion-cursor-active');
     pointer.style.opacity = '0';
-    target.style.opacity = '0';
     particles.replaceChildren();
   }
   function particle(x, y, dx, dy, spark) {
@@ -142,14 +111,6 @@
     p.style.setProperty('--life', spark ? '.65s' : '.45s');
     particles.appendChild(p);
     p.addEventListener('animationend', function () { p.remove(); }, { once: true });
-  }
-  function updateTarget() {
-    if (!current || !current.isConnected) { target.style.opacity = '0'; return; }
-    var rect = current.getBoundingClientRect();
-    target.style.transform = 'translate3d(' + (rect.left - 4) + 'px,' + (rect.top - 4) + 'px,0)';
-    target.style.width = (rect.width + 8) + 'px';
-    target.style.height = (rect.height + 8) + 'px';
-    target.style.opacity = '.55';
   }
   document.addEventListener('pointermove', function (e) {
     var el = e.target instanceof Element ? e.target : null;
@@ -169,9 +130,6 @@
     root.classList.add('motion-cursor-active');
     pointer.style.opacity = '1';
     pointer.style.transform = 'translate3d(' + (e.clientX - 15) + 'px,' + (e.clientY - 1) + 'px,0)';
-    current = el && el.closest('a[href], button:not(:disabled), .option-row, .exam-question-choice, input[type="checkbox"], input[type="radio"]');
-    if (current) updateTarget();
-    else target.style.opacity = '0';
   }, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     if (!active || e.pointerType !== 'mouse') return;
@@ -181,8 +139,6 @@
       particle(e.clientX, e.clientY, Math.cos(angle) * distance, Math.sin(angle) * distance, true);
     }
   }, { passive: true });
-  window.addEventListener('scroll', updateTarget, { passive: true, capture: true });
-  window.addEventListener('resize', updateTarget);
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   document.addEventListener('visibilitychange', hide);
