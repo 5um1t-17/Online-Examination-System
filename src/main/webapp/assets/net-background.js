@@ -88,7 +88,8 @@
       effect = window.VANTA.NET({
         el: stage,
         THREE: window.THREE,
-        mouseControls: false,
+        mouseControls: true,
+        mouseEase: true,
         touchControls: false,
         gyroControls: false,
         minHeight: 200,
