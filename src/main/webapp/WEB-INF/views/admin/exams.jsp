@@ -45,7 +45,7 @@
                           <small>C. <c:out value="${q.optionC}"/> · D. <c:out value="${q.optionD}"/></small>
                           <small>Correct answer: <c:out value="${q.correctOption}"/> · <c:out value="${q.marks}"/> mark(s)</small>
                         </span>
-                        <a class="small text-nowrap" href="${pageContext.request.contextPath}/admin/questions?edit=${q.id}" target="_blank" rel="noopener">Edit question</a>
+                        <a class="small text-nowrap" href="${pageContext.request.contextPath}/admin/questions?edit=${q.id}">Edit question</a>
                       </div>
                     </c:forEach>
                   </div>
