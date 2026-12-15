@@ -1,12 +1,12 @@
 # Online Examination System
 
-A Java 17, Jakarta Servlet/JSP, JDBC, and MySQL mini project. It includes separate student and administrator login, student registration, an MCQ exam, automatic scoring, answer review, question CRUD, and stored exam results.
+A Java 17, Jakarta Servlet/JSP, and JDBC mini project with a choice of MySQL or Supabase PostgreSQL. It includes separate student and administrator login, student registration, MCQ exams, automatic scoring, answer review, question CRUD, and stored exam results.
 
 ## Requirements
 
 - JDK 17+
 - Maven 3.8+
-- MySQL 8+
+- MySQL 8+ or a Supabase PostgreSQL project
 - Tomcat 10.1 (Jakarta Servlet 6)
 
 ## Setup
@@ -32,6 +32,26 @@ A Java 17, Jakarta Servlet/JSP, JDBC, and MySQL mini project. It includes separa
 3. Open `http://localhost:<APP_PORT>/online-exam-system/`. Leave the PowerShell window open while using the app; press `Ctrl+C` there to stop Tomcat.
 
 The real `.env` is ignored by Git. Only `.env.example` is committed; never put real credentials in that example file.
+
+## Optional Supabase PostgreSQL setup
+
+The app chooses the database driver from `EXAM_DB_URL`. Use one set of `EXAM_DB_*` variables at a time. Existing MySQL deployments can keep their current settings.
+
+1. Create a project in the [Supabase Dashboard](https://supabase.com/dashboard). Save its database password privately.
+2. Open **Connect** and select **Session pooler**. Copy the host, port, and username from the connection details. The pooler username includes the project reference.
+3. In `.env` for local use, or your hosting provider's environment settings, replace the three database variables with values in this format.
+
+   ```text
+   EXAM_DB_URL=jdbc:postgresql://<pooler-host>:5432/postgres?sslmode=require&prepareThreshold=0
+   EXAM_DB_USER=postgres.<project-ref>
+   EXAM_DB_PASSWORD=<your-supabase-database-password>
+   ```
+
+4. Set `EXAM_ADMIN_USERNAME` and `EXAM_ADMIN_PASSWORD` as described above, then start or redeploy the app. On startup it creates the PostgreSQL tables from `sql/schema-postgresql.sql` and enables row-level security on them. The database role must own or have the required privileges on these tables.
+
+Use the database password from the project, never a Supabase API key. Keep secrets out of Git. Supabase also offers a transaction pooler on port 6543 for short-lived workloads. If using it, copy its host and username from **Connect** and retain `prepareThreshold=0`. See the [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) for connection modes.
+
+Switching providers starts the app against the selected database. Existing MySQL records are not copied automatically. Back up and migrate them separately if needed.
 
 ## How it works
 

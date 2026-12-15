@@ -28,7 +28,7 @@ public class ExamDao {
                 + "COUNT(DISTINCT r.id) AS attempt_count FROM exams e "
                 + "LEFT JOIN exam_questions eq ON eq.exam_id=e.id "
                 + "LEFT JOIN exam_results r ON r.exam_id=e.id AND r.student_id=? "
-                + "WHERE e.is_active=1 AND EXISTS (SELECT 1 FROM exam_questions available_eq WHERE available_eq.exam_id=e.id) "
+                + "WHERE e.is_active=TRUE AND EXISTS (SELECT 1 FROM exam_questions available_eq WHERE available_eq.exam_id=e.id) "
                 + "GROUP BY e.id ORDER BY e.created_at DESC,e.id DESC";
         return queryExams(sql, studentId);
     }
