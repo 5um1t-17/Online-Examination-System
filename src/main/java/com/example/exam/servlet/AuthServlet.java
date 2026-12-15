@@ -36,6 +36,11 @@ public class AuthServlet extends HttpServlet {
                 return;
             }
         }
+        if (session != null && path.equals(session.getAttribute("authErrorPath"))) {
+            req.setAttribute("error", session.getAttribute("authError"));
+            session.removeAttribute("authError");
+            session.removeAttribute("authErrorPath");
+        }
         req.getRequestDispatcher(viewFor(path, false)).forward(req, res);
     }
 
@@ -55,8 +60,7 @@ public class AuthServlet extends HttpServlet {
             UserDao.User user = admin ? users.findAdmin(login) : users.findStudent(login.toLowerCase());
             String password = req.getParameter("password");
             if (user == null || password == null || !PasswordUtil.verify(password, user.passwordHash())) {
-                req.setAttribute("error", "Invalid username or password.");
-                req.getRequestDispatcher(viewFor(path, admin)).forward(req, res);
+                redirectWithError(req, res, path, "Invalid username or password.");
                 return;
             }
 
@@ -72,13 +76,11 @@ public class AuthServlet extends HttpServlet {
         String email = value(req, "email").toLowerCase();
         String password = req.getParameter("password");
         if (name.length() < 2 || email.isBlank() || password == null || password.length() < 8) {
-            req.setAttribute("error", "Enter your name, email, and a password of at least 8 characters.");
-            req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req, res);
+            redirectWithError(req, res, "/register", "Enter your name, email, and a password of at least 8 characters.");
             return;
         }
         if (users.emailExists(email)) {
-            req.setAttribute("error", "An account with that email already exists.");
-            req.getRequestDispatcher("/WEB-INF/views/student/register.jsp").forward(req, res);
+            redirectWithError(req, res, "/register", "An account with that email already exists.");
             return;
         }
         if (!users.register(name, email, PasswordUtil.hash(password))) {
@@ -98,6 +100,13 @@ public class AuthServlet extends HttpServlet {
         session.setAttribute("userId", user.id());
         session.setAttribute("name", user.name());
         session.setAttribute("role", role);
+    }
+
+    private void redirectWithError(HttpServletRequest req, HttpServletResponse res, String path, String error) throws IOException {
+        HttpSession session = req.getSession();
+        session.setAttribute("authError", error);
+        session.setAttribute("authErrorPath", path);
+        res.sendRedirect(req.getContextPath() + path);
     }
 
     private String viewFor(String path, boolean admin) {
