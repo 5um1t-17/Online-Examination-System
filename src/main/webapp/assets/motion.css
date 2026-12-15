@@ -12,12 +12,22 @@ html[data-theme="light"] {
   --cursor-glow: rgba(183, 125, 67, .34);
   --exam-cursor: url("cursor-light.svg?v=6") 8 8, auto;
 }
-.site-nav { border-bottom: 0; }
+.site-nav {
+  z-index: 100;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html { scroll-padding-top: 90px; }
+@media (max-width: 991.98px) {
+  html { scroll-padding-top: 170px; }
+}
 body.has-net-background { isolation: isolate; }
 body.has-net-background > main,
 body.has-net-background > .site-footer { position: relative; z-index: 1; }
 body.has-net-background > .site-nav {
-  background: color-mix(in srgb, var(--canvas) 12%, transparent);
+  background: var(--canvas);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -100,11 +110,8 @@ html[data-theme="light"] .net-background::after {
   from { opacity: .95; transform: translate(-50%, -50%) scale(1); }
   to { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--turn, 0deg)) scale(.15); }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
   html, html * { cursor: var(--exam-cursor) !important; }
-  html input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]),
-  html textarea, html [contenteditable="true"] { cursor: text !important; }
-  html :disabled { cursor: not-allowed !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-particles { display: none !important; }
