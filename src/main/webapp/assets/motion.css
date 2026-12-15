@@ -3,14 +3,14 @@
   --motion-glow: #ff435f;
   --cursor-color: #45e0ce;
   --cursor-glow: rgba(69, 224, 206, .28);
-  --exam-cursor: url("cursor-dark.svg?v=4") 2 2, auto;
+  --exam-cursor: url("cursor-dark.svg?v=5") 8 8, auto;
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
   --cursor-color: #45e0ce;
   --cursor-glow: rgba(21, 119, 108, .3);
-  --exam-cursor: url("cursor-light.svg?v=4") 2 2, auto;
+  --exam-cursor: url("cursor-light.svg?v=5") 8 8, auto;
 }
 .site-nav { border-bottom: 0; }
 body.has-net-background { isolation: isolate; }

@@ -1,3 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
-  <path fill="#45e0ce" stroke="#188f82" stroke-width=".6" stroke-linejoin="round" d="M3 2 Q1 1 2 4 L8.5 18 Q9.5 20 10.5 17 L12 11.5 L18 9 Q20 8 18 7 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <path id="arrow" d="M3 2 Q1 1 2 4 L8.5 18 Q9.5 20 10.5 17 L12 11.5 L18 9 Q20 8 18 7 Z"/>
+    <filter id="glow" x="-65%" y="-65%" width="230%" height="230%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <g transform="translate(6 6)">
+    <use href="#arrow" fill="#22bfae" opacity=".75" filter="url(#glow)"/>
+    <use href="#arrow" fill="#45e0ce" stroke="#188f82" stroke-width=".8" stroke-linejoin="round"/>
+  </g>
 </svg>
