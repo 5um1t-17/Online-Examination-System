@@ -3,34 +3,36 @@
   --motion-glow: #ff435f;
   --cursor-color: #FFD6A5;
   --cursor-glow: rgba(255, 184, 107, .4);
-  --exam-cursor: url("cursor-dark.svg?v=6") 8 8, auto;
+  --exam-cursor: url("cursor-dark.png?v=1") 8 8, url("cursor-dark.svg?v=6") 8 8, default;
+  --nav-start: rgba(24, 12, 16, .97);
+  --nav-end: rgba(9, 8, 9, .96);
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
   --cursor-color: #8A5A32;
   --cursor-glow: rgba(183, 125, 67, .34);
-  --exam-cursor: url("cursor-light.svg?v=6") 8 8, auto;
+  --exam-cursor: url("cursor-light.png?v=1") 8 8, url("cursor-light.svg?v=6") 8 8, default;
+  --nav-start: rgba(240, 226, 226, .97);
+  --nav-end: rgba(241, 237, 235, .96);
 }
 .site-nav {
   z-index: 100;
-  background: var(--canvas);
+  min-height: 60px;
+  padding-block: 0;
+  background: linear-gradient(110deg, var(--nav-start), var(--nav-end));
   border-bottom: 1px solid var(--line);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
-html { scroll-padding-top: 90px; }
+.site-nav .container { min-height: 60px; }
+html { scroll-padding-top: 76px; }
 @media (max-width: 991.98px) {
-  html { scroll-padding-top: 170px; }
+  html { scroll-padding-top: 150px; }
 }
 body.has-net-background { isolation: isolate; }
 body.has-net-background > main,
 body.has-net-background > .site-footer { position: relative; z-index: 1; }
-body.has-net-background > .site-nav {
-  background: var(--canvas);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
 .net-background {
   position: fixed;
   inset: 0;
@@ -110,8 +112,8 @@ html[data-theme="light"] .net-background::after {
   from { opacity: .95; transform: translate(-50%, -50%) scale(1); }
   to { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--turn, 0deg)) scale(.15); }
 }
-@media (hover: hover) and (pointer: fine) {
-  html, html * { cursor: var(--exam-cursor) !important; }
+html, html *, html input:focus, html textarea:focus, html [contenteditable]:focus {
+  cursor: var(--exam-cursor) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-particles { display: none !important; }
