@@ -36,17 +36,34 @@
               <c:choose>
                 <c:when test="${empty selectedQuestions}"><div class="alert alert-info mb-0">This exam has no questions assigned yet. Add questions below.</div></c:when>
                 <c:otherwise>
-                  <div class="exam-question-picker">
+                  <div class="exam-current-questions">
                     <c:forEach var="q" items="${selectedQuestions}" varStatus="loop">
-                      <div class="exam-question-choice">
-                        <input class="form-check-input" type="checkbox" name="questionIds" value="${q.id}" checked aria-label="Keep question ${loop.count} in this exam">
-                        <span><strong>Question <c:out value="${loop.count}"/>.</strong> <c:out value="${q.text}"/>
-                          <small>A. <c:out value="${q.optionA}"/> · B. <c:out value="${q.optionB}"/></small>
-                          <small>C. <c:out value="${q.optionC}"/> · D. <c:out value="${q.optionD}"/></small>
-                          <small>Correct answer: <c:out value="${q.correctOption}"/> · <c:out value="${q.marks}"/> mark(s)</small>
-                        </span>
-                        <a class="small text-nowrap" href="${pageContext.request.contextPath}/admin/questions?edit=${q.id}">Edit question</a>
-                      </div>
+                      <section class="exam-current-question">
+                        <div class="exam-question-choice">
+                          <input class="form-check-input" type="checkbox" name="questionIds" value="${q.id}" checked aria-label="Keep question ${loop.count} in this exam">
+                          <span><strong>Question <c:out value="${loop.count}"/>.</strong> <c:out value="${q.text}"/>
+                            <small>A. <c:out value="${q.optionA}"/> · B. <c:out value="${q.optionB}"/></small>
+                            <small>C. <c:out value="${q.optionC}"/> · D. <c:out value="${q.optionD}"/></small>
+                            <small>Correct answer: <c:out value="${q.correctOption}"/> · <c:out value="${q.marks}"/> mark(s)</small>
+                          </span>
+                          <button class="btn btn-sm btn-outline-primary text-nowrap" type="button" data-toggle-question-editor>Edit question</button>
+                        </div>
+                        <div class="exam-question-inline-editor" hidden>
+                          <input type="hidden" name="existingQuestionId" value="${q.id}">
+                          <label class="form-label">Question text<textarea class="form-control new-question-prompt" name="existingQuestionText" rows="3" maxlength="5000" data-editor-required><c:out value="${q.text}"/></textarea></label>
+                          <div class="new-question-options mt-3">
+                            <label class="form-label">Option A<textarea class="form-control new-question-option" name="existingOptionA" rows="2" maxlength="500" data-editor-required><c:out value="${q.optionA}"/></textarea></label>
+                            <label class="form-label">Option B<textarea class="form-control new-question-option" name="existingOptionB" rows="2" maxlength="500" data-editor-required><c:out value="${q.optionB}"/></textarea></label>
+                            <label class="form-label">Option C<textarea class="form-control new-question-option" name="existingOptionC" rows="2" maxlength="500" data-editor-required><c:out value="${q.optionC}"/></textarea></label>
+                            <label class="form-label">Option D<textarea class="form-control new-question-option" name="existingOptionD" rows="2" maxlength="500" data-editor-required><c:out value="${q.optionD}"/></textarea></label>
+                          </div>
+                          <div class="row g-3 mt-1">
+                            <div class="col-sm-8"><label class="form-label">Correct answer<select class="form-select" name="existingCorrectOption" data-editor-required><option value="A" ${q.correctOption eq 'A' ? 'selected' : ''}>A</option><option value="B" ${q.correctOption eq 'B' ? 'selected' : ''}>B</option><option value="C" ${q.correctOption eq 'C' ? 'selected' : ''}>C</option><option value="D" ${q.correctOption eq 'D' ? 'selected' : ''}>D</option></select></label></div>
+                            <div class="col-sm-4"><label class="form-label">Marks<input class="form-control" name="existingMarks" type="number" min="1" max="100" value="${q.marks}" data-editor-required></label></div>
+                          </div>
+                          <p class="form-text mb-0">Saving updates this shared question in the question bank and other exams that use it.</p>
+                        </div>
+                      </section>
                     </c:forEach>
                   </div>
                 </c:otherwise>
@@ -156,6 +173,14 @@
     var template = document.getElementById('newQuestionTemplate');
     var addButton = document.getElementById('addNewQuestion');
     if (!list || !template || !addButton) return;
+    document.addEventListener('click', function (event) {
+      var editButton = event.target.closest('[data-toggle-question-editor]');
+      if (!editButton) return;
+      var editor = editButton.closest('.exam-current-question').querySelector('.exam-question-inline-editor');
+      editor.hidden = !editor.hidden;
+      editor.querySelectorAll('[data-editor-required]').forEach(function (field) { field.required = !editor.hidden; });
+      editButton.textContent = editor.hidden ? 'Edit question' : 'Close editor';
+    });
     function updateHeadings() {
       Array.from(list.querySelectorAll('[data-question-heading]')).forEach(function (heading, index) {
         heading.textContent = 'New question ' + (index + 1);

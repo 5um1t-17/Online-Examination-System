@@ -190,17 +190,64 @@ public class AdminServlet extends HttpServlet {
         Set<Integer> questionIds = new LinkedHashSet<>();
         String[] values = req.getParameterValues("questionIds");
         if (values != null) for (String value : values) questionIds.add(Integer.parseInt(value));
+        String idValue = req.getParameter("id");
+        int id = idValue == null || idValue.isBlank() ? 0 : Integer.parseInt(idValue);
+        List<Question> editedQuestions = readEditedQuestions(req, id, questionIds);
         List<Question> newQuestions = readNewQuestions(req);
         boolean active = req.getParameter("active") != null;
         if (active && questionIds.isEmpty() && newQuestions.isEmpty()) {
             throw new IllegalArgumentException("Select at least one question before making the exam visible to students.");
         }
 
-        String idValue = req.getParameter("id");
-        int id = idValue == null || idValue.isBlank() ? 0 : Integer.parseInt(idValue);
         Exam exam = new Exam(id, title, description, duration, active, 0, 0);
-        exams.save(exam, new ArrayList<>(questionIds), newQuestions);
+        exams.save(exam, new ArrayList<>(questionIds), newQuestions, editedQuestions);
         return questionIds.isEmpty() && newQuestions.isEmpty();
+    }
+
+    private List<Question> readEditedQuestions(HttpServletRequest req, int examId, Set<Integer> selectedIds) throws SQLException {
+        String[] ids = req.getParameterValues("existingQuestionId");
+        String[] texts = req.getParameterValues("existingQuestionText");
+        String[] optionsA = req.getParameterValues("existingOptionA");
+        String[] optionsB = req.getParameterValues("existingOptionB");
+        String[] optionsC = req.getParameterValues("existingOptionC");
+        String[] optionsD = req.getParameterValues("existingOptionD");
+        String[] correctOptions = req.getParameterValues("existingCorrectOption");
+        String[] marksValues = req.getParameterValues("existingMarks");
+        if (length(ids) > 100) throw new IllegalArgumentException("An exam can contain at most 100 questions.");
+        if (length(ids) > 0 && examId <= 0) throw new IllegalArgumentException("Existing questions can only be edited while updating an exam.");
+
+        Set<Integer> attachedIds = examId > 0 ? new LinkedHashSet<>(exams.questionIds(examId)) : Set.of();
+        List<Question> edited = new ArrayList<>();
+        for (int i = 0; i < length(ids); i++) {
+            int questionId;
+            try { questionId = Integer.parseInt(valueAt(ids, i)); }
+            catch (NumberFormatException e) { throw new IllegalArgumentException("An existing question ID is invalid."); }
+            if (!attachedIds.contains(questionId)) throw new IllegalArgumentException("A question submitted for editing is not part of this exam.");
+            if (!selectedIds.contains(questionId)) continue;
+
+            Question question = new Question();
+            question.setId(questionId);
+            question.setText(valueAt(texts, i));
+            question.setOptionA(valueAt(optionsA, i));
+            question.setOptionB(valueAt(optionsB, i));
+            question.setOptionC(valueAt(optionsC, i));
+            question.setOptionD(valueAt(optionsD, i));
+            question.setCorrectOption(valueAt(correctOptions, i));
+            try { question.setMarks(Integer.parseInt(valueAt(marksValues, i))); }
+            catch (NumberFormatException e) { throw new IllegalArgumentException("Enter a valid mark value for each edited question."); }
+
+            if (question.getText().isBlank() || question.getText().length() > 5000
+                    || question.getOptionA().isBlank() || question.getOptionA().length() > 500
+                    || question.getOptionB().isBlank() || question.getOptionB().length() > 500
+                    || question.getOptionC().isBlank() || question.getOptionC().length() > 500
+                    || question.getOptionD().isBlank() || question.getOptionD().length() > 500
+                    || !question.getCorrectOption().matches("[ABCD]")
+                    || question.getMarks() < 1 || question.getMarks() > 100) {
+                throw new IllegalArgumentException("Complete the edited question with four options, a correct answer, and marks from 1 to 100.");
+            }
+            edited.add(question);
+        }
+        return edited;
     }
 
     private List<Question> readNewQuestions(HttpServletRequest req) {

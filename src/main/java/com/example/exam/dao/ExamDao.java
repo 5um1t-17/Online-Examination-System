@@ -72,6 +72,11 @@ public class ExamDao {
     }
 
     public int save(Exam exam, List<Integer> questionIds, List<Question> newQuestions) throws SQLException {
+        return save(exam, questionIds, newQuestions, List.of());
+    }
+
+    public int save(Exam exam, List<Integer> questionIds, List<Question> newQuestions,
+                    List<Question> editedQuestions) throws SQLException {
         Set<Integer> uniqueIds = new LinkedHashSet<>(questionIds);
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
@@ -99,6 +104,21 @@ public class ExamDao {
                             if (!keys.next()) throw new SQLException("The exam ID was not returned.");
                             examId = keys.getInt(1);
                         }
+                    }
+                }
+
+                String updateQuestionSql = "UPDATE questions SET question_text=?,option_a=?,option_b=?,option_c=?,option_d=?,correct_option=?,marks=? WHERE id=?";
+                try (PreparedStatement statement = connection.prepareStatement(updateQuestionSql)) {
+                    for (Question question : editedQuestions) {
+                        statement.setString(1, question.getText());
+                        statement.setString(2, question.getOptionA());
+                        statement.setString(3, question.getOptionB());
+                        statement.setString(4, question.getOptionC());
+                        statement.setString(5, question.getOptionD());
+                        statement.setString(6, question.getCorrectOption());
+                        statement.setInt(7, question.getMarks());
+                        statement.setInt(8, question.getId());
+                        if (statement.executeUpdate() != 1) throw new SQLException("An edited question no longer exists.");
                     }
                 }
 
