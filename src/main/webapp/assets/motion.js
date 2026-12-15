@@ -52,13 +52,6 @@
   document.querySelectorAll('.btn-primary:not(:disabled)').forEach(function (element) {
     if (!element.closest('.auth-card')) border(element);
   });
-  if (document.querySelector('main > .auth-card')) {
-    document.body.classList.add('has-auth-atmosphere');
-    var atmosphere = document.createElement('div');
-    atmosphere.className = 'auth-atmosphere';
-    atmosphere.setAttribute('aria-hidden', 'true');
-    document.body.prepend(atmosphere);
-  }
   var animationFrame = 0;
   function animateBorders(time) {
     animationFrame = 0;
@@ -86,7 +79,7 @@
   var pointer = document.createElement('div');
   pointer.className = 'motion-pointer';
   pointer.setAttribute('aria-hidden', 'true');
-  pointer.innerHTML = '<svg viewBox="0 0 32 36" focusable="false"><path fill="currentColor" d="M29.4 1.9 2.8 13.4c-1.8.8-1.7 2.8.2 3.4l11 3.8 4.6 12c.7 1.9 2.8 1.9 3.4-.1l9.1-28.5c.6-2-0.1-3-1.7-2.1Z"/></svg>';
+  pointer.innerHTML = '<svg viewBox="0 0 20 22" focusable="false"><path fill="currentColor" stroke="rgba(255,255,255,.75)" stroke-width=".9" stroke-linejoin="round" d="M2 1.5 3.2 17.6 7.5 13.6 10.6 20.2 13.3 18.9 10.2 12.5 16.2 11.8Z"/></svg>';
   var particles = document.createElement('div');
   particles.className = 'motion-particles';
   particles.setAttribute('aria-hidden', 'true');
@@ -129,7 +122,7 @@
     active = true;
     root.classList.add('motion-cursor-active');
     pointer.style.opacity = '1';
-    pointer.style.transform = 'translate3d(' + (e.clientX - 15) + 'px,' + (e.clientY - 1) + 'px,0)';
+    pointer.style.transform = 'translate3d(' + (e.clientX - 2) + 'px,' + (e.clientY - 1) + 'px,0)';
   }, { passive: true });
   document.addEventListener('pointerdown', function (e) {
     if (!active || e.pointerType !== 'mouse') return;
