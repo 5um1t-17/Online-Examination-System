@@ -32,7 +32,7 @@
   function applyTheme(light) {
     var nextTheme = light ? 'light' : 'dark';
     if (theme === nextTheme) return;
-    var color = light ? 0xa34b61 : 0xe36b83;
+    var color = light ? 0xa92e42 : 0xbf3047;
     effect.options.color = color;
     effect.options.backgroundColor = light ? 0xf1edeb : 0x090809;
     effect.points.forEach(function (point) {
@@ -95,8 +95,9 @@
         minWidth: 200,
         scale: 1.75,
         scaleMobile: 2.5,
-        color: light ? 0xa34b61 : 0xe36b83,
+        color: light ? 0xa92e42 : 0xbf3047,
         backgroundColor: light ? 0xf1edeb : 0x090809,
+        backgroundAlpha: 0,
         points: 8,
         maxDistance: 19,
         spacing: 18,
