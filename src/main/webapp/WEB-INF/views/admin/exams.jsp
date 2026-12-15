@@ -8,7 +8,7 @@
 <c:if test="${not empty adminMessage}"><div class="alert alert-info"><c:out value="${adminMessage}"/></div></c:if>
 
 <div class="row g-4">
-  <div class="col-lg-5">
+  <div class="col-lg-6">
     <section class="card border-0 shadow-sm">
       <div class="card-body p-4">
         <h2 class="h5 mb-3"><c:choose><c:when test="${not empty exam}">Update exam</c:when><c:otherwise>Create an exam</c:otherwise></c:choose></h2>
@@ -40,7 +40,8 @@
                     <h3 class="h6 mb-0" data-question-heading>New question</h3>
                     <button class="btn btn-sm btn-outline-danger" type="button" data-remove-new-question>Remove</button>
                   </div>
-                  <label class="form-label">Question text<textarea class="form-control" name="newQuestionText" rows="2" maxlength="5000" required></textarea></label>
+                  <label class="form-label">Question text</label>
+                  <textarea class="form-control new-question-prompt" name="newQuestionText" rows="4" maxlength="5000" required></textarea>
                   <div class="new-question-options mt-3">
                     <label class="form-label">Option A<input class="form-control" name="newOptionA" maxlength="500" required></label>
                     <label class="form-label">Option B<input class="form-control" name="newOptionB" maxlength="500" required></label>
@@ -84,7 +85,7 @@
     </section>
   </div>
 
-  <div class="col-lg-7">
+  <div class="col-lg-6">
     <section class="card border-0 shadow-sm">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
