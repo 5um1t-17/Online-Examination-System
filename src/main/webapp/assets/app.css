@@ -129,6 +129,7 @@ a:hover { color: var(--accent); }
 .stat-card strong { display: block; margin: .42rem 0; color: var(--ink); font-size: 2.25rem; font-weight: 600; letter-spacing: -.05em; line-height: 1.2; }
 
 .text-secondary { color: var(--muted) !important; }
+.form-text, .text-muted, .text-body-secondary { color: var(--muted) !important; }
 .text-body { color: var(--ink) !important; }
 .site-footer { color: var(--muted); }
 
