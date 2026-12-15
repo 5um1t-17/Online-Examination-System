@@ -18,15 +18,15 @@ html[data-theme="light"] {
 }
 .site-nav {
   z-index: 100;
-  min-height: 60px;
+  min-height: 67px;
   padding-block: 0;
   background: linear-gradient(110deg, var(--nav-start), var(--nav-end));
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-.site-nav .container { min-height: 60px; }
-html { scroll-padding-top: 76px; }
+.site-nav .container { min-height: 66px; }
+html { scroll-padding-top: 83px; }
 @media (max-width: 991.98px) {
   html { scroll-padding-top: 150px; }
 }
