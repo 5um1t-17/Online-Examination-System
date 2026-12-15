@@ -212,6 +212,7 @@ html[data-theme="dark"] .modal .btn-close { filter: invert(1) grayscale(1) brigh
 .exam-question-choice .form-check-input { flex: 0 0 auto; margin-top: .22rem; }
 .new-exam-question { border: 1px solid var(--line) !important; background: var(--surface-raised); box-shadow: none; }
 .new-question-prompt { width: 100%; min-width: 100%; max-width: min(90vw, 1100px); min-height: 7rem; resize: both; overflow: auto; }
+.new-question-option { min-height: 4.5rem; resize: vertical; }
 .new-question-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 .exam-catalog-card { border: 1px solid var(--line) !important; background: var(--surface); transition: border-color .18s ease, transform .18s ease; }
 .exam-catalog-card:hover { transform: translateY(-2px); border-color: var(--line-strong) !important; }

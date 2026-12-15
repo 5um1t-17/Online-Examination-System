@@ -43,10 +43,10 @@
                   <label class="form-label">Question text</label>
                   <textarea class="form-control new-question-prompt" name="newQuestionText" rows="4" maxlength="5000" required></textarea>
                   <div class="new-question-options mt-3">
-                    <label class="form-label">Option A<input class="form-control" name="newOptionA" maxlength="500" required></label>
-                    <label class="form-label">Option B<input class="form-control" name="newOptionB" maxlength="500" required></label>
-                    <label class="form-label">Option C<input class="form-control" name="newOptionC" maxlength="500" required></label>
-                    <label class="form-label">Option D<input class="form-control" name="newOptionD" maxlength="500" required></label>
+                    <label class="form-label">Option A<textarea class="form-control new-question-option" name="newOptionA" rows="2" maxlength="500" required></textarea></label>
+                    <label class="form-label">Option B<textarea class="form-control new-question-option" name="newOptionB" rows="2" maxlength="500" required></textarea></label>
+                    <label class="form-label">Option C<textarea class="form-control new-question-option" name="newOptionC" rows="2" maxlength="500" required></textarea></label>
+                    <label class="form-label">Option D<textarea class="form-control new-question-option" name="newOptionD" rows="2" maxlength="500" required></textarea></label>
                   </div>
                   <div class="row g-3 mt-1">
                     <div class="col-sm-8"><label class="form-label">Correct answer<select class="form-select" name="newCorrectOption" required><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label></div>
