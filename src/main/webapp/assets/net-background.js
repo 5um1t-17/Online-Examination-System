@@ -7,11 +7,16 @@
   var effect = null;
   var resizeTimer = 0;
   var resizeHandler = null;
+  var stageObserver = null;
+  var viewport = window.visualViewport;
   var theme = '';
 
   function stop() {
     if (!effect) return;
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+    if (resizeHandler && viewport) viewport.removeEventListener('resize', resizeHandler);
+    if (stageObserver) stageObserver.disconnect();
+    stageObserver = null;
     window.clearTimeout(resizeTimer);
     resizeHandler = null;
     var renderer = effect.renderer;
@@ -49,6 +54,11 @@
       }, 160);
     };
     window.addEventListener('resize', resizeHandler, { passive: true });
+    if (viewport) viewport.addEventListener('resize', resizeHandler, { passive: true });
+    if (window.ResizeObserver) {
+      stageObserver = new ResizeObserver(resizeHandler);
+      stageObserver.observe(stage);
+    }
 
     // The network moves on its own. Limit rendering work on high-refresh displays.
     var renderFrame = effect.animationLoop;
