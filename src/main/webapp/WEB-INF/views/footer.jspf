@@ -75,4 +75,4 @@
     }
   })();
 </script>
-<script src="${pageContext.request.contextPath}/assets/motion.js?v=1"></script></body></html>
+<script src="${pageContext.request.contextPath}/assets/motion.js?v=2"></script></body></html>

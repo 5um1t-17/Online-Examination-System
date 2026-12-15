@@ -1,71 +1,157 @@
 (function () {
   'use strict';
-  var star = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 0c1.4 7 3.7 9.8 12 12-8.3 2.2-10.6 5-12 12C10.6 17 8.3 14.2 0 12 8.3 9.8 10.6 7 12 0Z"/></svg>';
+  var ns = 'http://www.w3.org/2000/svg';
+  function svg(name, attrs) {
+    var el = document.createElementNS(ns, name);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    return el;
+  }
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  document.querySelectorAll('.auth-card, .btn-primary:not(:disabled)').forEach(function (element) {
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var borders = [];
+  function border(element) {
+    var effect = svg('svg', { 'class': 'border-effect', 'aria-hidden': 'true', focusable: 'false' });
+    var glow = svg('path', { 'class': 'border-glow', pathLength: '100' });
+    var tail = svg('path', { 'class': 'border-tail', pathLength: '100' });
+    var core = svg('path', { 'class': 'border-core', pathLength: '100' });
+    var orbit = svg('g', {});
+    var flare = svg('g', { 'class': 'star-flare' });
+    flare.appendChild(svg('path', { 'class': 'orbit-star', d: 'M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7Z' }));
+    orbit.appendChild(flare);
+    effect.appendChild(glow);
+    effect.appendChild(tail);
+    effect.appendChild(core);
+    effect.appendChild(orbit);
     element.classList.add('motion-star');
-    var track = document.createElement('span');
-    track.className = 'star-track';
-    track.setAttribute('aria-hidden', 'true');
-    track.innerHTML = star;
-    var echo = track.firstElementChild.cloneNode(true);
-    echo.classList.add('star-echo');
-    track.appendChild(echo);
-    element.appendChild(track);
-  });
+    element.appendChild(effect);
+    function resize() {
+      var w = element.offsetWidth, h = element.offsetHeight;
+      if (!w || !h) return;
+      var r = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 10, w / 2, h / 2);
+      var a = 2, b = w - 2, c = h - 2;
+      r = Math.max(1, r - a);
+      var d = 'M' + (a + r) + ' ' + a + ' H' + (b - r) +
+        ' Q' + b + ' ' + a + ' ' + b + ' ' + (a + r) +
+        ' V' + (c - r) + ' Q' + b + ' ' + c + ' ' + (b - r) + ' ' + c +
+        ' H' + (a + r) + ' Q' + a + ' ' + c + ' ' + a + ' ' + (c - r) +
+        ' V' + (a + r) + ' Q' + a + ' ' + a + ' ' + (a + r) + ' ' + a + ' Z';
+      effect.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      glow.setAttribute('d', d);
+      tail.setAttribute('d', d);
+      core.setAttribute('d', d);
+      var seconds = element.classList.contains('auth-card') ? 6 : 4.5;
+      entry.length = core.getTotalLength();
+      entry.duration = seconds * 1000;
+    }
+    var entry = { core: core, glow: glow, tail: tail, orbit: orbit, length: 0, duration: 6000, element: element };
+    borders.push(entry);
+    resize();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(element);
+    else window.addEventListener('resize', resize);
+  }
+  document.querySelectorAll('.auth-card, .btn-primary:not(:disabled)').forEach(border);
+  var animationFrame = 0;
+  function animateBorders(time) {
+    animationFrame = 0;
+    if (reduced.matches || document.hidden) return;
+    borders.forEach(function (entry) {
+      if (!entry.length || !entry.element.isConnected) return;
+      var progress = (time % entry.duration) / entry.duration;
+      var point = entry.core.getPointAtLength(progress * entry.length);
+      entry.core.style.strokeDashoffset = String(4 - progress * 100);
+      entry.tail.style.strokeDashoffset = String(11 - progress * 100);
+      entry.glow.style.strokeDashoffset = String(16 - progress * 100);
+      entry.orbit.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
+    });
+    animationFrame = requestAnimationFrame(animateBorders);
+  }
+  function resumeBorders() {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    if (!reduced.matches && !document.hidden && borders.length) animationFrame = requestAnimationFrame(animateBorders);
+  }
+  resumeBorders();
+  document.addEventListener('visibilitychange', resumeBorders);
+  if (reduced.addEventListener) reduced.addEventListener('change', resumeBorders);
 
-  var cursor = document.createElement('div');
-  cursor.className = 'exam-cursor';
-  cursor.setAttribute('aria-hidden', 'true');
-  cursor.innerHTML = star;
-  var ring = document.createElement('div');
-  ring.className = 'exam-cursor-ring';
-  ring.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(ring);
-  document.body.appendChild(cursor);
+  var pointer = document.createElement('div');
+  pointer.className = 'motion-pointer';
+  pointer.setAttribute('aria-hidden', 'true');
+  pointer.innerHTML = '<svg viewBox="0 0 32 36" focusable="false"><path fill="currentColor" d="M29.4 1.9 2.8 13.4c-1.8.8-1.7 2.8.2 3.4l11 3.8 4.6 12c.7 1.9 2.8 1.9 3.4-.1l9.1-28.5c.6-2-0.1-3-1.7-2.1Z"/></svg>';
+  var target = document.createElement('div');
+  target.className = 'motion-target';
+  target.setAttribute('aria-hidden', 'true');
+  target.innerHTML = '<i></i><i></i><i></i><i></i>';
+  var particles = document.createElement('div');
+  particles.className = 'motion-particles';
+  particles.setAttribute('aria-hidden', 'true');
+  document.body.append(particles, target, pointer);
   var root = document.documentElement;
-  var x = 0, y = 0, rx = 0, ry = 0, frame = 0, visible = false;
+  var active = false, current = null, lastX = 0, lastY = 0, lastTime = 0;
   function hide() {
-    visible = false;
-    root.classList.remove('custom-cursor-active');
-    cursor.classList.remove('is-visible');
-    ring.classList.remove('is-visible', 'is-interactive', 'is-clicking');
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    active = false;
+    current = null;
+    root.classList.remove('motion-cursor-active');
+    pointer.style.opacity = '0';
+    target.style.opacity = '0';
+    particles.replaceChildren();
   }
-  function animate() {
-    frame = 0;
-    if (!visible) return;
-    rx += (x - rx) * .22;
-    ry += (y - ry) * .22;
-    ring.style.transform = 'translate3d(' + (rx - 15) + 'px,' + (ry - 15) + 'px,0)';
-    if (Math.abs(x - rx) + Math.abs(y - ry) > .2) frame = requestAnimationFrame(animate);
+  function particle(x, y, dx, dy, spark) {
+    if (particles.childElementCount > 80) return;
+    var p = document.createElement('span');
+    p.className = 'motion-particle' + (spark ? ' spark' : '');
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.setProperty('--dx', dx + 'px');
+    p.style.setProperty('--dy', dy + 'px');
+    p.style.setProperty('--turn', (Math.random() * 180 - 90) + 'deg');
+    p.style.setProperty('--life', spark ? '.65s' : '.45s');
+    particles.appendChild(p);
+    p.addEventListener('animationend', function () { p.remove(); }, { once: true });
   }
-  document.addEventListener('pointermove', function (event) {
-    if (event.pointerType !== 'mouse' || reduced.matches || !finePointer.matches) {
+  function updateTarget() {
+    if (!current || !current.isConnected) { target.style.opacity = '0'; return; }
+    var rect = current.getBoundingClientRect();
+    target.style.transform = 'translate3d(' + (rect.left - 4) + 'px,' + (rect.top - 4) + 'px,0)';
+    target.style.width = (rect.width + 8) + 'px';
+    target.style.height = (rect.height + 8) + 'px';
+    target.style.opacity = '1';
+  }
+  document.addEventListener('pointermove', function (e) {
+    var el = e.target instanceof Element ? e.target : null;
+    if (e.pointerType !== 'mouse' || reduced.matches || !fine.matches ||
+        (el && el.closest('textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), [contenteditable="true"], select'))) {
       hide();
       return;
     }
-    var target = event.target instanceof Element ? event.target : null;
-    var editing = target && target.closest('textarea, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])');
-    if (editing) { hide(); return; }
-    x = event.clientX;
-    y = event.clientY;
-    if (!visible) { rx = x; ry = y; }
-    visible = true;
-    root.classList.add('custom-cursor-active');
-    cursor.classList.add('is-visible');
-    ring.classList.add('is-visible');
-    ring.classList.toggle('is-interactive', !!(target && target.closest('a, button, label, select, [role="button"], .option-row')));
-    cursor.style.transform = 'translate3d(' + (x - 11) + 'px,' + (y - 11) + 'px,0)';
-    if (!frame) frame = requestAnimationFrame(animate);
+    var now = performance.now();
+    if (active && now - lastTime > 18 && Math.hypot(e.clientX - lastX, e.clientY - lastY) > 3) {
+      particle(lastX, lastY, (Math.random() - .5) * 22, (Math.random() - .5) * 22, false);
+      lastTime = now;
+    }
+    lastX = e.clientX;
+    lastY = e.clientY;
+    active = true;
+    root.classList.add('motion-cursor-active');
+    pointer.style.opacity = '1';
+    pointer.style.transform = 'translate3d(' + (e.clientX - 28) + 'px,' + (e.clientY - 2) + 'px,0)';
+    current = el && el.closest('a[href], button:not(:disabled), .option-row, .exam-question-choice, input[type="checkbox"], input[type="radio"]');
+    if (current) updateTarget();
+    else target.style.opacity = '0';
   }, { passive: true });
-  document.addEventListener('pointerdown', function () { if (visible) ring.classList.add('is-clicking'); }, { passive: true });
-  document.addEventListener('pointerup', function () { ring.classList.remove('is-clicking'); }, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    if (!active || e.pointerType !== 'mouse') return;
+    for (var i = 0; i < 10; i++) {
+      var angle = i * Math.PI * 2 / 10;
+      var distance = 22 + Math.random() * 22;
+      particle(e.clientX, e.clientY, Math.cos(angle) * distance, Math.sin(angle) * distance, true);
+    }
+  }, { passive: true });
+  window.addEventListener('scroll', updateTarget, { passive: true, capture: true });
+  window.addEventListener('resize', updateTarget);
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   document.addEventListener('visibilitychange', hide);
   if (reduced.addEventListener) reduced.addEventListener('change', hide);
-  if (finePointer.addEventListener) finePointer.addEventListener('change', hide);
+  if (fine.addEventListener) fine.addEventListener('change', hide);
 })();
