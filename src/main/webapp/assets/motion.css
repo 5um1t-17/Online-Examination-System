@@ -1,12 +1,62 @@
 :root {
   --motion-light: #ffb0ba;
   --motion-glow: #ff435f;
-  --cursor-color: #50efd4;
-  --cursor-glow: #21cbb4;
+  --cursor-color: #e36b83;
+  --cursor-glow: rgba(227, 107, 131, .32);
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
+  --cursor-color: #ad304b;
+  --cursor-glow: rgba(173, 48, 75, .22);
+}
+.auth-motion-area { position: relative; isolation: isolate; }
+.auth-motion-area > .auth-card { position: relative; z-index: 1; }
+.auth-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 19% 48%, var(--accent-wash), transparent 31%),
+    radial-gradient(ellipse at 82% 57%, var(--accent-wash), transparent 32%);
+  animation: ambient-drift 12s ease-in-out infinite alternate;
+}
+.auth-atmosphere svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auth-atmosphere .flow-line { fill: none; stroke: var(--accent-strong); stroke-width: 1; opacity: .19; }
+.auth-atmosphere .flow-light {
+  fill: none;
+  stroke: var(--motion-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 12 88;
+  opacity: .6;
+  animation: flow-across 9s linear infinite;
+}
+.auth-atmosphere .flow-light.secondary { animation-duration: 13s; animation-direction: reverse; opacity: .4; }
+.auth-atmosphere .dust {
+  fill: var(--accent-strong);
+  opacity: .5;
+  animation: dust-float 5s ease-in-out infinite alternate;
+}
+.auth-atmosphere .dust:nth-of-type(2n) { animation-delay: -2.5s; }
+@keyframes ambient-drift {
+  from { transform: translate(-2%, -2%) scale(1); opacity: .7; }
+  to { transform: translate(3%, 3%) scale(1.08); opacity: 1; }
+}
+@keyframes flow-across { to { stroke-dashoffset: -100; } }
+@keyframes dust-float {
+  from { transform: translateY(5px); opacity: .2; }
+  to { transform: translateY(-7px); opacity: .65; }
+}
+@media (max-width: 600px) {
+  .auth-atmosphere svg { opacity: .35; }
 }
 .motion-star {
   position: relative;
@@ -79,10 +129,10 @@ html[data-theme="light"] {
   z-index: 2100;
 }
 .motion-pointer {
-  width: 30px;
-  height: 34px;
-  color: var(--motion-light);
-  filter: drop-shadow(0 0 4px var(--cursor-glow));
+  width: 16px;
+  height: 18px;
+  color: var(--cursor-color);
+  filter: drop-shadow(0 0 2px var(--cursor-glow));
   opacity: 0;
 }
 .motion-pointer svg { width: 100%; height: 100%; }
@@ -91,7 +141,7 @@ html[data-theme="light"] {
   height: 0;
   opacity: 0;
   transition: width .15s ease, height .15s ease, opacity .15s ease;
-  color: var(--motion-light);
+  color: var(--cursor-color);
 }
 .motion-target i {
   position: absolute;
@@ -132,6 +182,6 @@ html[data-theme="light"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .border-effect, .motion-pointer, .motion-target, .motion-particles { display: none !important; }
+  .auth-atmosphere *, .auth-atmosphere::before { animation: none !important; }
   main > .auth-card { animation: none !important; }
 }
-.motion-pointer, .motion-target { color: var(--cursor-color); }

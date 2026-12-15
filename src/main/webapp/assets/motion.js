@@ -49,7 +49,41 @@
     if (window.ResizeObserver) new ResizeObserver(resize).observe(element);
     else window.addEventListener('resize', resize);
   }
-  document.querySelectorAll('.auth-card, .btn-primary:not(:disabled)').forEach(border);
+  document.querySelectorAll('.btn-primary:not(:disabled)').forEach(function (element) {
+    if (!element.closest('.auth-card')) border(element);
+  });
+  document.querySelectorAll('main > .auth-card').forEach(function (card) {
+    var area = card.parentElement;
+    area.classList.add('auth-motion-area');
+    var atmosphere = document.createElement('div');
+    atmosphere.className = 'auth-atmosphere';
+    atmosphere.setAttribute('aria-hidden', 'true');
+    var drawing = svg('svg', { viewBox: '0 0 1320 650', preserveAspectRatio: 'none', focusable: 'false' });
+    var paths = [
+      'M-35 410 C120 430 195 150 475 225',
+      'M-45 445 C125 468 210 190 480 252',
+      'M-25 475 C130 500 235 238 485 281',
+      'M845 340 C1060 395 1130 115 1360 175',
+      'M840 368 C1065 430 1150 150 1365 207',
+      'M835 397 C1080 465 1170 190 1360 240'
+    ];
+    paths.forEach(function (d, index) {
+      drawing.appendChild(svg('path', { d: d, 'class': 'flow-line', pathLength: '100' }));
+      if (index === 1 || index === 4) {
+        drawing.appendChild(svg('path', {
+          d: d, pathLength: '100',
+          'class': 'flow-light' + (index === 4 ? ' secondary' : '')
+        }));
+      }
+    });
+    [[110, 350], [205, 265], [315, 230], [155, 425], [1040, 350], [1150, 230], [1240, 185], [1110, 410]].forEach(function (point, index) {
+      drawing.appendChild(svg('circle', {
+        cx: point[0], cy: point[1], r: index % 3 === 0 ? 2 : 1.3, 'class': 'dust'
+      }));
+    });
+    atmosphere.appendChild(drawing);
+    area.insertBefore(atmosphere, card);
+  });
   var animationFrame = 0;
   function animateBorders(time) {
     animationFrame = 0;
@@ -115,7 +149,7 @@
     target.style.transform = 'translate3d(' + (rect.left - 4) + 'px,' + (rect.top - 4) + 'px,0)';
     target.style.width = (rect.width + 8) + 'px';
     target.style.height = (rect.height + 8) + 'px';
-    target.style.opacity = '1';
+    target.style.opacity = '.55';
   }
   document.addEventListener('pointermove', function (e) {
     var el = e.target instanceof Element ? e.target : null;
@@ -134,7 +168,7 @@
     active = true;
     root.classList.add('motion-cursor-active');
     pointer.style.opacity = '1';
-    pointer.style.transform = 'translate3d(' + (e.clientX - 28) + 'px,' + (e.clientY - 2) + 'px,0)';
+    pointer.style.transform = 'translate3d(' + (e.clientX - 15) + 'px,' + (e.clientY - 1) + 'px,0)';
     current = el && el.closest('a[href], button:not(:disabled), .option-row, .exam-question-choice, input[type="checkbox"], input[type="radio"]');
     if (current) updateTarget();
     else target.style.opacity = '0';
