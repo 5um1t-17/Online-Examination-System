@@ -66,15 +66,23 @@ public class AdminServlet extends HttpServlet {
 
     private void showExams(HttpServletRequest req, HttpServletResponse res) throws Exception {
         req.setAttribute("exams", exams.all());
-        req.setAttribute("questions", questions.all());
+        List<Question> questionBank = questions.all();
         String editId = req.getParameter("edit");
+        List<Integer> selectedIds = new ArrayList<>();
+        List<Question> selectedQuestions = new ArrayList<>();
         if (editId != null && !editId.isBlank()) {
             int id = Integer.parseInt(editId);
             req.setAttribute("exam", exams.find(id));
-            req.setAttribute("selectedQuestionIds", exams.questionIds(id));
-        } else {
-            req.setAttribute("selectedQuestionIds", List.of());
+            selectedIds.addAll(exams.questionIds(id));
+            for (int selectedId : selectedIds) {
+                questionBank.stream().filter(question -> question.getId() == selectedId).findFirst()
+                        .ifPresent(selectedQuestions::add);
+            }
         }
+        List<Question> availableQuestions = questionBank.stream()
+                .filter(question -> !selectedIds.contains(question.getId())).toList();
+        req.setAttribute("selectedQuestions", selectedQuestions);
+        req.setAttribute("availableQuestions", availableQuestions);
         consumeAdminMessage(req);
         view(req, res, "admin/exams.jsp");
     }
@@ -176,8 +184,8 @@ public class AdminServlet extends HttpServlet {
         String title = value(req, "title");
         String description = value(req, "description");
         int duration = Integer.parseInt(req.getParameter("durationMinutes"));
-        if (title.isBlank() || title.length() > 160 || description.length() > 1000 || duration < 1 || duration > 240) {
-            throw new IllegalArgumentException("Enter an exam title, a description under 1000 characters, and a duration from 1 to 240 minutes.");
+        if (title.isBlank() || title.length() > 160 || description.length() > 1000 || duration < 1 || duration > 1440) {
+            throw new IllegalArgumentException("Enter an exam title, a description under 1000 characters, and a duration from 1 to 1440 minutes.");
         }
         Set<Integer> questionIds = new LinkedHashSet<>();
         String[] values = req.getParameterValues("questionIds");

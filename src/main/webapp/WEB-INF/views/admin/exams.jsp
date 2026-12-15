@@ -20,13 +20,39 @@
           <label class="form-label" for="examDescription">Description</label>
           <textarea class="form-control mb-3" id="examDescription" name="description" rows="3" maxlength="1000"><c:out value="${exam.description}"/></textarea>
           <label class="form-label" for="durationMinutes">Duration in minutes</label>
-          <input class="form-control mb-3" id="durationMinutes" name="durationMinutes" type="number" min="1" max="240" value="${empty exam ? 30 : exam.durationMinutes}" required>
+          <input class="form-control mb-3" id="durationMinutes" name="durationMinutes" type="number" min="1" max="1440" value="${empty exam ? 30 : exam.durationMinutes}" required>
+          <div class="form-text mb-3">Set the exam duration from 1 minute up to 24 hours.</div>
 
           <div class="form-check mb-3">
             <input class="form-check-input" id="examActive" name="active" type="checkbox" value="true" <c:if test="${empty exam or exam.active}">checked</c:if>>
             <label class="form-check-label" for="examActive">Visible to students</label>
             <div class="form-text">An exam needs at least one question before it can be opened to students.</div>
           </div>
+
+          <c:if test="${not empty exam}">
+            <fieldset class="mb-4">
+              <legend class="form-label">Questions currently in this exam (${selectedQuestions.size()})</legend>
+              <p class="small text-secondary">These questions are included when students take this exam. Uncheck one to remove it.</p>
+              <c:choose>
+                <c:when test="${empty selectedQuestions}"><div class="alert alert-info mb-0">This exam has no questions assigned yet. Add questions below.</div></c:when>
+                <c:otherwise>
+                  <div class="exam-question-picker">
+                    <c:forEach var="q" items="${selectedQuestions}" varStatus="loop">
+                      <div class="exam-question-choice">
+                        <input class="form-check-input" type="checkbox" name="questionIds" value="${q.id}" checked aria-label="Keep question ${loop.count} in this exam">
+                        <span><strong>Question <c:out value="${loop.count}"/>.</strong> <c:out value="${q.text}"/>
+                          <small>A. <c:out value="${q.optionA}"/> · B. <c:out value="${q.optionB}"/></small>
+                          <small>C. <c:out value="${q.optionC}"/> · D. <c:out value="${q.optionD}"/></small>
+                          <small>Correct answer: <c:out value="${q.correctOption}"/> · <c:out value="${q.marks}"/> mark(s)</small>
+                        </span>
+                        <a class="small text-nowrap" href="${pageContext.request.contextPath}/admin/questions?edit=${q.id}" target="_blank" rel="noopener">Edit question</a>
+                      </div>
+                    </c:forEach>
+                  </div>
+                </c:otherwise>
+              </c:choose>
+            </fieldset>
+          </c:if>
 
           <fieldset class="mb-4">
             <legend class="form-label">Write questions for this exam</legend>
@@ -58,17 +84,17 @@
           </fieldset>
 
           <fieldset class="mb-4">
-            <legend class="form-label">Reuse questions from the bank <span class="text-secondary fw-normal">(optional)</span></legend>
+            <legend class="form-label">Add saved questions from the bank <span class="text-secondary fw-normal">(optional)</span></legend>
             <c:choose>
-              <c:when test="${empty questions}">
-                <div class="alert alert-info mb-0">No saved questions to reuse yet. You can write questions above, or <a href="${pageContext.request.contextPath}/admin/questions">manage the question bank</a>.</div>
+              <c:when test="${empty availableQuestions}">
+                <div class="alert alert-info mb-0">No additional saved questions are available. You can write questions above or <a href="${pageContext.request.contextPath}/admin/questions">manage the question bank</a>.</div>
               </c:when>
               <c:otherwise>
                 <div class="exam-question-picker">
-                  <c:forEach var="q" items="${questions}">
+                  <c:forEach var="q" items="${availableQuestions}">
                     <label class="exam-question-choice">
-                      <input class="form-check-input" type="checkbox" name="questionIds" value="${q.id}" <c:if test="${selectedQuestionIds.contains(q.id)}">checked</c:if>>
-                      <span><c:out value="${q.text}"/><small><c:out value="${q.marks}"/> mark(s)</small></span>
+                      <input class="form-check-input" type="checkbox" name="questionIds" value="${q.id}">
+                      <span><c:out value="${q.text}"/><small>A. <c:out value="${q.optionA}"/> · B. <c:out value="${q.optionB}"/> · C. <c:out value="${q.optionC}"/> · D. <c:out value="${q.optionD}"/></small><small>Answer <c:out value="${q.correctOption}"/> · <c:out value="${q.marks}"/> mark(s)</small></span>
                     </label>
                   </c:forEach>
                 </div>
