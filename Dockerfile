@@ -9,5 +9,5 @@ RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=build /build/target/online-exam-system.war /usr/local/tomcat/webapps/ROOT.war
 COPY docker/start-tomcat.sh /usr/local/tomcat/bin/start-with-port.sh
 RUN chmod +x /usr/local/tomcat/bin/start-with-port.sh
-EXPOSE 8080
+EXPOSE 80
 ENTRYPOINT ["/usr/local/tomcat/bin/start-with-port.sh"]
