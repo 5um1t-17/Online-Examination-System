@@ -1,0 +1,103 @@
+/* Motion is decorative. All controls remain usable without JavaScript. */
+:root {
+  --spark: #ffb4bc;
+  --spark-glow: rgba(255, 77, 103, .48);
+}
+html[data-theme="light"] {
+  --spark: #b42341;
+  --spark-glow: rgba(180, 35, 65, .25);
+}
+.motion-star {
+  --star-radius: 10px;
+  position: relative;
+  isolation: isolate;
+}
+.auth-card.motion-star { --star-radius: 18px; }
+.star-track {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.star-track svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--spark);
+  filter: drop-shadow(0 0 4px var(--spark-glow));
+  offset-path: inset(2px round var(--star-radius));
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  animation: travel-star 7s linear infinite, twinkle-star 2.1s ease-in-out infinite;
+}
+.star-track .star-echo {
+  width: 6px;
+  height: 6px;
+  color: var(--spark);
+  animation-delay: -.18s, 0s;
+  opacity: .4;
+}
+.btn.motion-star .star-track svg { animation-duration: 4.5s, 1.7s; }
+.motion-star:hover .star-track svg,
+.motion-star:focus-within .star-track svg { filter: drop-shadow(0 0 5px var(--spark-glow)); }
+@keyframes travel-star { to { offset-distance: 100%; } }
+@keyframes twinkle-star {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
+}
+@supports not (offset-path: inset(1px round 10px)) {
+  .star-track { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > .auth-card { animation: arrive .4s ease-out both; }
+  .brand-symbol { transition: box-shadow .22s ease, transform .22s ease; }
+  .brand-lockup:hover .brand-symbol { transform: rotate(-7deg); box-shadow: 0 0 14px var(--spark-glow); }
+  .stat-card, .option-row, .theme-toggle { transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
+  .stat-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.exam-cursor, .exam-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.exam-cursor {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-strong);
+  filter: drop-shadow(0 0 3px var(--spark-glow));
+}
+.exam-cursor-ring {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 50%;
+  transition: opacity .18s ease;
+}
+.exam-cursor.is-visible { opacity: 1; }
+.exam-cursor-ring.is-visible { opacity: .35; }
+.exam-cursor-ring.is-interactive { border-width: 2px; opacity: .65; }
+.exam-cursor-ring.is-clicking { opacity: .85; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * { cursor: none !important; }
+  html.custom-cursor-active input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active [contenteditable="true"] { cursor: text !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-track, .exam-cursor, .exam-cursor-ring { display: none !important; }
+  .motion-star, main > .auth-card { animation: none !important; }
+}
