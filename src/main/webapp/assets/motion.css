@@ -3,18 +3,23 @@
   --motion-glow: #ff435f;
   --cursor-color: #e36b83;
   --cursor-glow: rgba(227, 107, 131, .32);
-  --exam-cursor: url("cursor-dark.svg?v=2") 1 1, auto;
+  --exam-cursor: url("cursor-dark.svg?v=3") 1 9, auto;
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
   --cursor-color: #352531;
   --cursor-glow: rgba(35, 20, 30, .55);
-  --exam-cursor: url("cursor-light.svg?v=2") 1 1, auto;
+  --exam-cursor: url("cursor-light.svg?v=3") 1 9, auto;
 }
 body.has-net-background { isolation: isolate; }
 body.has-net-background > main,
 body.has-net-background > .site-footer { position: relative; z-index: 1; }
+body.has-net-background > .site-nav {
+  background: color-mix(in srgb, var(--canvas) 12%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .net-background {
   position: fixed;
   inset: 0;
