@@ -167,6 +167,8 @@ a:hover { color: var(--accent); }
 .form-check-input:focus { border-color: var(--accent); box-shadow: 0 0 0 .2rem var(--accent-wash); }
 .option-row { margin: .55rem 0; padding: .8rem .95rem .8rem 2.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); cursor: pointer; transition: border-color .18s ease, background .18s ease; }
 .option-row:hover { border-color: var(--line-strong); background: var(--surface-hover); }
+.option-row:focus-within, .option-row.is-selected { border-color: var(--accent); background: var(--accent-wash); }
+.option-row .form-check-label { display: block; width: 100%; cursor: pointer; user-select: none; }
 .option-row .form-check-input { margin-left: -1.6rem; }
 
 .table { --bs-table-color: var(--ink); --bs-table-bg: transparent; --bs-table-border-color: var(--line); --bs-table-striped-color: var(--ink); --bs-table-striped-bg: var(--accent-wash); --bs-table-hover-color: var(--ink); --bs-table-hover-bg: var(--surface-hover); color: var(--ink); }

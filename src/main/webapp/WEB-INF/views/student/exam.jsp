@@ -57,22 +57,22 @@
                 <span class="question-state" data-question-state="${i.count}">Unanswered</span>
               </div>
               <h2 class="h5 mb-3"><c:out value="${q.text}"/></h2>
-              <div class="form-check option-row">
+              <label class="form-check option-row" for="q${q.id}A">
                 <input class="form-check-input" type="radio" name="q${q.id}" id="q${q.id}A" value="A">
-                <label class="form-check-label" for="q${q.id}A"><strong>A.</strong> <c:out value="${q.optionA}"/></label>
-              </div>
-              <div class="form-check option-row">
+                <span class="form-check-label"><strong>A.</strong> <c:out value="${q.optionA}"/></span>
+              </label>
+              <label class="form-check option-row" for="q${q.id}B">
                 <input class="form-check-input" type="radio" name="q${q.id}" id="q${q.id}B" value="B">
-                <label class="form-check-label" for="q${q.id}B"><strong>B.</strong> <c:out value="${q.optionB}"/></label>
-              </div>
-              <div class="form-check option-row">
+                <span class="form-check-label"><strong>B.</strong> <c:out value="${q.optionB}"/></span>
+              </label>
+              <label class="form-check option-row" for="q${q.id}C">
                 <input class="form-check-input" type="radio" name="q${q.id}" id="q${q.id}C" value="C">
-                <label class="form-check-label" for="q${q.id}C"><strong>C.</strong> <c:out value="${q.optionC}"/></label>
-              </div>
-              <div class="form-check option-row mb-0">
+                <span class="form-check-label"><strong>C.</strong> <c:out value="${q.optionC}"/></span>
+              </label>
+              <label class="form-check option-row mb-0" for="q${q.id}D">
                 <input class="form-check-input" type="radio" name="q${q.id}" id="q${q.id}D" value="D">
-                <label class="form-check-label" for="q${q.id}D"><strong>D.</strong> <c:out value="${q.optionD}"/></label>
-              </div>
+                <span class="form-check-label"><strong>D.</strong> <c:out value="${q.optionD}"/></span>
+              </label>
             </div>
           </section>
         </c:forEach>
@@ -130,6 +130,9 @@
             var inputs = groups[name];
             var number = inputs[0].closest('[data-question]').dataset.question;
             var selected = inputs.some(function (input) { return input.checked; });
+            inputs.forEach(function (input) {
+              input.closest('.option-row').classList.toggle('is-selected', input.checked);
+            });
             var state = document.querySelector('[data-question-state="' + number + '"]');
             var jump = document.querySelector('[data-jump-to="question-' + number + '"]');
             if (selected) {
