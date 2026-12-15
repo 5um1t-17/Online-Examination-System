@@ -3,12 +3,14 @@
   --motion-glow: #ff435f;
   --cursor-color: #e36b83;
   --cursor-glow: rgba(227, 107, 131, .32);
+  --exam-cursor: url("cursor-dark.svg") 2 1, auto;
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
   --cursor-color: #352531;
   --cursor-glow: rgba(35, 20, 30, .55);
+  --exam-cursor: url("cursor-light.svg") 2 1, auto;
 }
 .motion-star {
   position: relative;
@@ -73,25 +75,12 @@ html[data-theme="light"] {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.motion-pointer, .motion-particles {
+.motion-particles {
   position: fixed;
   top: 0;
   left: 0;
   pointer-events: none;
   z-index: 2100;
-}
-.motion-pointer {
-  width: 16px;
-  height: 18px;
-  color: var(--cursor-color);
-  filter: drop-shadow(0 1px 1px var(--cursor-glow));
-  opacity: 0;
-}
-.motion-pointer svg { width: 100%; height: 100%; }
-.motion-pointer svg path {
-  stroke: #fff;
-  stroke-width: 1.5;
-  paint-order: stroke fill;
 }
 .motion-particles { width: 100%; height: 100%; overflow: hidden; }
 .motion-particle {
@@ -114,12 +103,12 @@ html[data-theme="light"] {
   to { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(var(--turn, 0deg)) scale(.15); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html.motion-cursor-active, html.motion-cursor-active * { cursor: none !important; }
-  html.motion-cursor-active input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-  html.motion-cursor-active textarea,
-  html.motion-cursor-active [contenteditable="true"] { cursor: text !important; }
+  html, html * { cursor: var(--exam-cursor) !important; }
+  html input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]),
+  html textarea, html [contenteditable="true"] { cursor: text !important; }
+  html :disabled { cursor: not-allowed !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .border-effect, .motion-pointer, .motion-particles { display: none !important; }
+  .border-effect, .motion-particles { display: none !important; }
   main > .auth-card { animation: none !important; }
 }

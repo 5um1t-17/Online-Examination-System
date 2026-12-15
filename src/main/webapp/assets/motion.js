@@ -42,8 +42,13 @@
       var seconds = element.classList.contains('auth-card') ? 6 : 4.5;
       entry.length = core.getTotalLength();
       entry.duration = seconds * 1000;
+      entry.points = [];
+      for (var i = 0; i <= 128; i++) {
+        var point = core.getPointAtLength(entry.length * i / 128);
+        entry.points.push({ x: point.x, y: point.y });
+      }
     }
-    var entry = { core: core, glow: glow, tail: tail, orbit: orbit, length: 0, duration: 6000, element: element };
+    var entry = { core: core, glow: glow, tail: tail, orbit: orbit, length: 0, duration: 6000, element: element, points: [] };
     borders.push(entry);
     resize();
     if (window.ResizeObserver) new ResizeObserver(resize).observe(element);
@@ -52,14 +57,22 @@
   document.querySelectorAll('.btn-primary:not(:disabled)').forEach(function (element) {
     if (!element.closest('.auth-card')) border(element);
   });
-  var animationFrame = 0;
+  var animationFrame = 0, lastBorderFrame = 0;
   function animateBorders(time) {
     animationFrame = 0;
     if (reduced.matches || document.hidden) return;
+    if (time - lastBorderFrame < 33) {
+      animationFrame = requestAnimationFrame(animateBorders);
+      return;
+    }
+    lastBorderFrame = time;
     borders.forEach(function (entry) {
-      if (!entry.length || !entry.element.isConnected) return;
+      if (!entry.points.length || !entry.element.isConnected) return;
       var progress = (time % entry.duration) / entry.duration;
-      var point = entry.core.getPointAtLength(progress * entry.length);
+      var position = progress * 128;
+      var index = Math.floor(position), fraction = position - index;
+      var start = entry.points[index], end = entry.points[index + 1];
+      var point = { x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction };
       entry.core.style.strokeDashoffset = String(4 - progress * 100);
       entry.tail.style.strokeDashoffset = String(11 - progress * 100);
       entry.glow.style.strokeDashoffset = String(16 - progress * 100);
@@ -76,24 +89,17 @@
   document.addEventListener('visibilitychange', resumeBorders);
   if (reduced.addEventListener) reduced.addEventListener('change', resumeBorders);
 
-  var pointer = document.createElement('div');
-  pointer.className = 'motion-pointer';
-  pointer.setAttribute('aria-hidden', 'true');
-  pointer.innerHTML = '<svg viewBox="0 0 20 22" focusable="false"><path fill="currentColor" stroke="rgba(255,255,255,.75)" stroke-width=".9" stroke-linejoin="round" d="M2 1.5 3.2 17.6 7.5 13.6 10.6 20.2 13.3 18.9 10.2 12.5 16.2 11.8Z"/></svg>';
   var particles = document.createElement('div');
   particles.className = 'motion-particles';
   particles.setAttribute('aria-hidden', 'true');
-  document.body.append(particles, pointer);
-  var root = document.documentElement;
+  document.body.append(particles);
   var active = false, lastX = 0, lastY = 0, lastTime = 0;
   function hide() {
     active = false;
-    root.classList.remove('motion-cursor-active');
-    pointer.style.opacity = '0';
-    particles.replaceChildren();
+    if (particles.childElementCount) particles.replaceChildren();
   }
   function particle(x, y, dx, dy, spark) {
-    if (particles.childElementCount > 80) return;
+    if (particles.childElementCount >= 16) return;
     var p = document.createElement('span');
     p.className = 'motion-particle' + (spark ? ' spark' : '');
     p.style.left = x + 'px';
@@ -113,22 +119,20 @@
       return;
     }
     var now = performance.now();
-    if (active && now - lastTime > 18 && Math.hypot(e.clientX - lastX, e.clientY - lastY) > 3) {
-      particle(lastX, lastY, (Math.random() - .5) * 22, (Math.random() - .5) * 22, false);
+    if (active && now - lastTime > 45 && Math.hypot(e.clientX - lastX, e.clientY - lastY) > 5) {
+      particle(lastX, lastY, (Math.random() - .5) * 12, (Math.random() - .5) * 12, false);
       lastTime = now;
     }
     lastX = e.clientX;
     lastY = e.clientY;
     active = true;
-    root.classList.add('motion-cursor-active');
-    pointer.style.opacity = '1';
-    pointer.style.transform = 'translate3d(' + (e.clientX - 2) + 'px,' + (e.clientY - 1) + 'px,0)';
   }, { passive: true });
   document.addEventListener('pointerdown', function (e) {
-    if (!active || e.pointerType !== 'mouse') return;
-    for (var i = 0; i < 10; i++) {
-      var angle = i * Math.PI * 2 / 10;
-      var distance = 22 + Math.random() * 22;
+    if (reduced.matches || !fine.matches || e.pointerType !== 'mouse') return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable="true"]')) return;
+    for (var i = 0; i < 4; i++) {
+      var angle = i * Math.PI * 2 / 4;
+      var distance = 12 + Math.random() * 10;
       particle(e.clientX, e.clientY, Math.cos(angle) * distance, Math.sin(angle) * distance, true);
     }
   }, { passive: true });
