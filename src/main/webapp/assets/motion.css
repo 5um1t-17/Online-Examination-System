@@ -3,66 +3,28 @@
   --motion-glow: #ff435f;
   --cursor-color: #e36b83;
   --cursor-glow: rgba(227, 107, 131, .32);
-  --exam-cursor: url("cursor-dark.svg") 2 1, auto;
+  --exam-cursor: url("cursor-dark.svg?v=2") 1 1, auto;
 }
 html[data-theme="light"] {
   --motion-light: #bd2441;
   --motion-glow: #e23958;
   --cursor-color: #352531;
   --cursor-glow: rgba(35, 20, 30, .55);
-  --exam-cursor: url("cursor-light.svg") 2 1, auto;
+  --exam-cursor: url("cursor-light.svg?v=2") 1 1, auto;
 }
-.motion-star {
-  position: relative;
-  isolation: isolate;
-}
-.border-effect {
-  position: absolute;
+body.has-net-background { isolation: isolate; }
+body.has-net-background > main,
+body.has-net-background > .site-footer { position: relative; z-index: 1; }
+.net-background {
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 2;
+  opacity: .65;
 }
-.border-effect .border-glow,
-.border-effect .border-tail,
-.border-effect .border-core {
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 16 84;
-  stroke-dashoffset: 16;
-}
-.border-effect .border-tail {
-  stroke: var(--motion-glow);
-  stroke-width: 2.5;
-  stroke-dasharray: 11 89;
-  opacity: .8;
-}
-.border-effect .border-glow {
-  stroke: var(--motion-glow);
-  stroke-width: 5;
-  opacity: .6;
-  filter: blur(4px);
-}
-.border-effect .border-core {
-  stroke: var(--motion-light);
-  stroke-width: 1.7;
-  stroke-dasharray: 4 96;
-}
-.border-effect .orbit-star {
-  fill: var(--motion-light);
-  filter: drop-shadow(0 0 5px var(--motion-glow));
-}
-.border-effect .star-flare {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flare 1.6s ease-in-out infinite;
-}
-@keyframes flare {
-  0%, 100% { opacity: .7; transform: scale(.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
+html[data-theme="light"] .net-background { opacity: .42; }
+.net-background canvas { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   main > .auth-card { animation: arrive .45s ease-out both; }
   .brand-symbol { transition: box-shadow .22s ease, transform .22s ease; }
@@ -109,6 +71,6 @@ html[data-theme="light"] {
   html :disabled { cursor: not-allowed !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .border-effect, .motion-particles { display: none !important; }
+  .motion-particles { display: none !important; }
   main > .auth-card { animation: none !important; }
 }
