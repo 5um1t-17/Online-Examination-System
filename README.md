@@ -11,7 +11,12 @@ A Java 17, Jakarta Servlet/JSP, JDBC, and MySQL mini project. It includes separa
 
 ## Setup
 
-1. Create the schema by running `sql/schema.sql` in MySQL.
+1. For local MySQL, create and select the database first:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS online_exam CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   USE online_exam;
+   ```
+   Then run `sql/schema.sql` in that selected database. The schema file only creates tables, so the same file also works with hosted MySQL databases.
 2. Set database environment variables before starting Tomcat, if your local credentials differ from the defaults:
    - `EXAM_DB_URL` (defaults to `jdbc:mysql://localhost:3306/online_exam?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
    - `EXAM_DB_USER` (defaults to `root`)
@@ -42,7 +47,7 @@ The real `.env` is ignored by Git. Only `.env.example` is committed; never put r
 The repository includes a `Dockerfile` that builds the WAR and runs it on Tomcat. Railway can build directly from that Dockerfile and provides a public HTTPS domain.
 
 1. Push this project to a GitHub repository, then create a Railway project and deploy the GitHub repository as a service.
-2. Add a Railway MySQL database to the same project. Before the web app starts for the first time, import `sql/schema-hosted.sql` into the database selected by Railway. You can use the Railway CLI (`railway link`, then `railway connect <MySQL service name>`) and run the schema file with the MySQL client's `source` command, or connect with a SQL client through Railway's TCP proxy.
+2. Add a Railway MySQL database to the same project. Before the web app starts for the first time, import `sql/schema.sql` into the database selected by Railway. You can use the Railway CLI (`railway link`, then `railway connect <MySQL service name>`) and run the schema file with the MySQL client's `source` command, or connect with a SQL client through Railway's TCP proxy.
 3. In the web service's Variables tab, add these variables. Replace `MySQL` in the references if your database service has a different name:
 
    ```text
@@ -62,6 +67,6 @@ Railway's MySQL database is private to the project by default, so the app should
 
 ```text
 src/main/java/com/example/exam/   Servlets, DAO, models, filter, utilities
-src/main/webapp/                  JSP views and Bootstrap styling
-sql/schema.sql                    MySQL tables and constraints
+src/main/webapp/                  JSP views, assets, and Bootstrap styling
+sql/schema.sql                    MySQL tables and constraints (local and hosted)
 ```
