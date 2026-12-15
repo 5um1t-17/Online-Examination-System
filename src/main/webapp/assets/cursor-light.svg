@@ -6,7 +6,7 @@
     </filter>
   </defs>
   <g transform="translate(6 6)">
-    <use href="#arrow" fill="#22bfae" opacity=".75" filter="url(#glow)"/>
-    <use href="#arrow" fill="#45e0ce" stroke="#188f82" stroke-width=".8" stroke-linejoin="round"/>
+    <use href="#arrow" fill="#B77D43" opacity=".75" filter="url(#glow)"/>
+    <use href="#arrow" fill="#8A5A32" stroke="#69401E" stroke-width=".8" stroke-linejoin="round"/>
   </g>
 </svg>

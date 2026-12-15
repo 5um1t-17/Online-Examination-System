@@ -175,9 +175,11 @@ a:hover { color: var(--accent); }
   color: var(--muted-strong);
   background: transparent;
 }
-.password-toggle[hidden], .password-toggle .eye-closed { display: none; }
-.password-toggle[aria-pressed="true"] .eye-open { display: none; }
-.password-toggle[aria-pressed="true"] .eye-closed { display: inline; }
+.password-toggle[hidden], .password-toggle .eye-open { display: none; }
+.password-toggle[aria-pressed="true"] .eye-closed { display: none; }
+.password-toggle[aria-pressed="true"] .eye-open { display: inline; }
+@keyframes password-autofill { from { opacity: .99; } to { opacity: 1; } }
+.password-field input:-webkit-autofill { animation: password-autofill .01s; }
 .password-toggle:hover, .password-toggle[aria-pressed="true"] { color: var(--accent-strong); }
 .password-toggle:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
 .password-toggle svg { width: 20px; height: 20px; }
