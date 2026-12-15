@@ -20,6 +20,10 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   (function () {
+    // Keep dialogs above Bootstrap's backdrop even when page content has a stacking context.
+    document.querySelectorAll('main .modal').forEach(function (modal) {
+      document.body.appendChild(modal);
+    });
     var root = document.documentElement;
     var toggle = document.getElementById('themeToggle');
     if (toggle) {

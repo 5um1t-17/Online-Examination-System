@@ -19,6 +19,7 @@ public class DatabaseMigrator implements ServletContextListener {
     public void contextInitialized(ServletContextEvent event) {
         try (Connection connection = Database.getConnection()) {
             boolean postgres = Database.isPostgres(connection);
+            com.example.exam.session.SessionStore.initialize(connection);
             boolean examsTableExisted = tableExists(connection, "exams");
             if (postgres) initializePostgresSchema(connection);
             migrate(connection, postgres, examsTableExisted);

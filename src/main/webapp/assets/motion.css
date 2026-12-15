@@ -32,7 +32,7 @@ html { scroll-padding-top: 76px; }
 }
 body.has-net-background { isolation: isolate; }
 body.has-net-background > main,
-body.has-net-background > .site-footer { position: relative; z-index: 1; }
+body.has-net-background > .site-footer { position: relative; }
 .net-background {
   position: fixed;
   inset: 0;

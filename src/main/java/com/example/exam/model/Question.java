@@ -1,6 +1,7 @@
 package com.example.exam.model;
 
-public class Question {
+public class Question implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private int id; private String text, optionA, optionB, optionC, optionD, correctOption; private int marks;
     public Question() {}
     public Question(int id, String text, String optionA, String optionB, String optionC, String optionD, String correctOption, int marks) {
