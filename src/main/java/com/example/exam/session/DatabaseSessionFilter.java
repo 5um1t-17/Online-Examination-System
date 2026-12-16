@@ -15,7 +15,13 @@ public class DatabaseSessionFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
-        chain.doFilter(new SessionRequest(req, res), res);
+        SessionRequest wrapped = new SessionRequest(req, res);
+        // Static resources do not need to restore a browser login.
+        if (AdminRememberMe.present(req) && !req.getRequestURI().contains("/assets/")) {
+            try { AdminRememberMe.restore(wrapped, res); }
+            catch (SQLException e) { throw new ServletException("Cannot restore admin login", e); }
+        }
+        chain.doFilter(wrapped, res);
     }
 
     private static final class SessionRequest extends HttpServletRequestWrapper {
@@ -41,7 +47,11 @@ public class DatabaseSessionFilter implements Filter {
                         if (token != null && token.matches("[A-Za-z0-9_-]{43}")) {
                             String id = SessionStore.hash(token);
                             Map<String, Object> values = SessionStore.load(id);
-                            if (values != null) session = new StoredSession(this, id, values, false);
+                            if (values != null) {
+                                session = new StoredSession(this, id, values, false);
+                                Object hash = values.get(AdminRememberMe.TOKEN_HASH);
+                                if (hash instanceof String h && !AdminRememberMe.valid(h)) session.invalidate();
+                            }
                         }
                         break;
                     }

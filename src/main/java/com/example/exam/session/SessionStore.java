@@ -25,9 +25,12 @@ public final class SessionStore {
                     + "value_data " + (pg ? "TEXT" : "LONGTEXT") + " NOT NULL, "
                     + "PRIMARY KEY (session_id, name), FOREIGN KEY (session_id) "
                     + "REFERENCES examdesk_sessions(id) ON DELETE CASCADE)");
+            s.executeUpdate("CREATE TABLE IF NOT EXISTS examdesk_admin_remember ("
+                    + "token_hash VARCHAR(64) PRIMARY KEY, admin_id INT NOT NULL, expires_at BIGINT NOT NULL)");
             if (pg) {
                 s.executeUpdate("ALTER TABLE examdesk_sessions ENABLE ROW LEVEL SECURITY");
                 s.executeUpdate("ALTER TABLE examdesk_session_values ENABLE ROW LEVEL SECURITY");
+                s.executeUpdate("ALTER TABLE examdesk_admin_remember ENABLE ROW LEVEL SECURITY");
             }
         }
     }

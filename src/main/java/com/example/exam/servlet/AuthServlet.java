@@ -1,6 +1,7 @@
 package com.example.exam.servlet;
 
 import com.example.exam.dao.UserDao;
+import com.example.exam.session.AdminRememberMe;
 import com.example.exam.util.PasswordUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -19,6 +20,8 @@ public class AuthServlet extends HttpServlet {
         preventCaching(res);
         String path = req.getServletPath();
         if (path.equals("/logout")) {
+            try { AdminRememberMe.clear(req, res); }
+            catch (java.sql.SQLException e) { throw new ServletException("Cannot revoke remembered login", e); }
             HttpSession session = req.getSession(false);
             if (session != null) session.invalidate();
             res.sendRedirect(req.getContextPath() + "/login");
@@ -65,6 +68,11 @@ public class AuthServlet extends HttpServlet {
             }
 
             signIn(req, user, admin ? "admin" : "student");
+            if (admin && "on".equals(req.getParameter("remember"))) {
+                AdminRememberMe.issue(req, res, user.id());
+            } else {
+                AdminRememberMe.clear(req, res);
+            }
             res.sendRedirect(req.getContextPath() + (admin ? "/admin/dashboard" : "/student/dashboard"));
         } catch (Exception e) {
             throw new ServletException(e);
